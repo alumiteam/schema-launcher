@@ -1,0 +1,1256 @@
+{
+  "items": {
+    "grass_block": {
+      "name": "Дёрн"
+    },
+    "gold_ore": {
+      "name": "Золотая руда"
+    },
+    "tnt": {
+      "name": "Динамит"
+    },
+    "piston": {
+      "name": "Поршень"
+    },
+    "snow_block": {
+      "name": "Блок снега"
+    },
+    "obsidian": {
+      "name": "Обсидиан"
+    },
+    "cobblestone": {
+      "name": "Булыжник"
+    },
+    "furnace": {
+      "name": "Печь"
+    },
+    "stone": {
+      "name": "Камень"
+    },
+    "crafting_table": {
+      "name": "Верстак"
+    },
+    "sand": {
+      "name": "Песок"
+    },
+    "bricks": {
+      "name": "Кирпичи"
+    },
+    "netherrack": {
+      "name": "Незерак"
+    },
+    "end_stone": {
+      "name": "Эндерняк"
+    },
+    "oak_planks": {
+      "name": "Дубовые доски"
+    },
+    "emerald_ore": {
+      "name": "Изумрудная руда"
+    },
+    "diamond_ore": {
+      "name": "Алмазная руда"
+    },
+    "bookshelf": {
+      "name": "Книжная полка"
+    },
+    "redstone_ore": {
+      "name": "Редстоуновая руда"
+    },
+    "oak_log": {
+      "name": "Дубовое бревно"
+    },
+    "command_block": {
+      "name": "Командный блок"
+    },
+    "chest": {
+      "name": "Сундук"
+    },
+    "stick": {
+      "name": "Палка"
+    },
+    "torch": {
+      "name": "Факел"
+    },
+    "coal": {
+      "name": "Уголь"
+    },
+    "ladder": {
+      "name": "Лестница"
+    },
+    "bucket": {
+      "name": "Ведро"
+    },
+    "iron_ingot": {
+      "name": "Железный слиток"
+    },
+    "paper": {
+      "name": "Бумага"
+    },
+    "sugar_cane": {
+      "name": "Сахарный тростник"
+    },
+    "golden_apple": {
+      "name": "Золотое яблоко"
+    },
+    "gold_ingot": {
+      "name": "Золотой слиток"
+    },
+    "apple": {
+      "name": "Яблоко"
+    },
+    "book": {
+      "name": "Книга"
+    },
+    "leather": {
+      "name": "Кожа"
+    },
+    "flint_and_steel": {
+      "name": "Огниво"
+    },
+    "flint": {
+      "name": "Кремень"
+    },
+    "bow": {
+      "name": "Лук"
+    },
+    "string": {
+      "name": "Нить"
+    },
+    "arrow": {
+      "name": "Стрела"
+    },
+    "feather": {
+      "name": "Перо"
+    },
+    "fishing_rod": {
+      "name": "Удочка"
+    },
+    "compass": {
+      "name": "Компас"
+    },
+    "redstone": {
+      "name": "Редстоуновая пыль"
+    },
+    "clock": {
+      "name": "Часы"
+    },
+    "iron_door": {
+      "name": "Железная дверь"
+    },
+    "oak_boat": {
+      "name": "Дубовая лодка"
+    },
+    "oak_sign": {
+      "name": "Дубовая табличка"
+    },
+    "gunpowder": {
+      "name": "Порох"
+    },
+    "redstone_torch": {
+      "name": "Редстоуновый факел"
+    },
+    "lever": {
+      "name": "Рычаг"
+    },
+    "repeater": {
+      "name": "Редстоуновый повторитель"
+    },
+    "wooden_sword": {
+      "name": "Деревянный меч"
+    },
+    "wooden_pickaxe": {
+      "name": "Деревянная кирка"
+    },
+    "wooden_axe": {
+      "name": "Деревянный топор"
+    },
+    "wooden_shovel": {
+      "name": "Деревянная лопата"
+    },
+    "wooden_hoe": {
+      "name": "Деревянная мотыга"
+    },
+    "stone_sword": {
+      "name": "Каменный меч"
+    },
+    "stone_pickaxe": {
+      "name": "Каменная кирка"
+    },
+    "stone_axe": {
+      "name": "Каменный топор"
+    },
+    "stone_shovel": {
+      "name": "Каменная лопата"
+    },
+    "stone_hoe": {
+      "name": "Каменная мотыга"
+    },
+    "iron_sword": {
+      "name": "Железный меч"
+    },
+    "iron_pickaxe": {
+      "name": "Железная кирка"
+    },
+    "iron_axe": {
+      "name": "Железный топор"
+    },
+    "iron_shovel": {
+      "name": "Железная лопата"
+    },
+    "iron_hoe": {
+      "name": "Железная мотыга"
+    },
+    "diamond_sword": {
+      "name": "Алмазный меч"
+    },
+    "diamond": {
+      "name": "Алмаз"
+    },
+    "diamond_pickaxe": {
+      "name": "Алмазная кирка"
+    },
+    "diamond_axe": {
+      "name": "Алмазный топор"
+    },
+    "diamond_shovel": {
+      "name": "Алмазная лопата"
+    },
+    "diamond_hoe": {
+      "name": "Алмазная мотыга"
+    },
+    "iron_helmet": {
+      "name": "Железный шлем"
+    },
+    "iron_chestplate": {
+      "name": "Железный нагрудник"
+    },
+    "iron_leggings": {
+      "name": "Железные поножи"
+    },
+    "iron_boots": {
+      "name": "Железные ботинки"
+    },
+    "diamond_helmet": {
+      "name": "Алмазный шлем"
+    },
+    "diamond_chestplate": {
+      "name": "Алмазный нагрудник"
+    },
+    "diamond_leggings": {
+      "name": "Алмазные поножи"
+    },
+    "diamond_boots": {
+      "name": "Алмазные ботинки"
+    }
+  },
+  "recipes": [
+    {
+      "id": "stick",
+      "name": "Палка",
+      "count": 4,
+      "grid": [
+        "oak_planks",
+        null,
+        null,
+        "oak_planks",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "stick",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "torch",
+      "name": "Факел",
+      "count": 4,
+      "grid": [
+        "coal",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "torch",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "crafting_table",
+      "name": "Верстак",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        null,
+        "oak_planks",
+        "oak_planks",
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "crafting_table",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "ladder",
+      "name": "Лестница",
+      "count": 3,
+      "grid": [
+        "stick",
+        null,
+        "stick",
+        "stick",
+        "stick",
+        "stick",
+        "stick",
+        null,
+        "stick"
+      ],
+      "result": "ladder",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "bucket",
+      "name": "Ведро",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "bucket",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "paper",
+      "name": "Бумага",
+      "count": 3,
+      "grid": [
+        "sugar_cane",
+        "sugar_cane",
+        "sugar_cane",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "paper",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "golden_apple",
+      "name": "Золотое яблоко",
+      "count": 1,
+      "grid": [
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot",
+        "apple",
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot"
+      ],
+      "result": "golden_apple",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "book",
+      "name": "Книга",
+      "count": 1,
+      "grid": [
+        "paper",
+        "paper",
+        "paper",
+        "leather",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "book",
+      "shapeless": true,
+      "difficulty": 2
+    },
+    {
+      "id": "flint_and_steel",
+      "name": "Огниво",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "flint",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "flint_and_steel",
+      "shapeless": true,
+      "difficulty": 1
+    },
+    {
+      "id": "bow",
+      "name": "Лук",
+      "count": 1,
+      "grid": [
+        null,
+        "stick",
+        "string",
+        "stick",
+        null,
+        "string",
+        null,
+        "stick",
+        "string"
+      ],
+      "result": "bow",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "arrow",
+      "name": "Стрела",
+      "count": 4,
+      "grid": [
+        "flint",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "feather",
+        null,
+        null
+      ],
+      "result": "arrow",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "fishing_rod",
+      "name": "Удочка",
+      "count": 1,
+      "grid": [
+        null,
+        null,
+        "stick",
+        null,
+        "stick",
+        "string",
+        "stick",
+        null,
+        "string"
+      ],
+      "result": "fishing_rod",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "compass",
+      "name": "Компас",
+      "count": 1,
+      "grid": [
+        null,
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "redstone",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null
+      ],
+      "result": "compass",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "clock",
+      "name": "Часы",
+      "count": 1,
+      "grid": [
+        null,
+        "gold_ingot",
+        null,
+        "gold_ingot",
+        "redstone",
+        "gold_ingot",
+        null,
+        "gold_ingot",
+        null
+      ],
+      "result": "clock",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "iron_door",
+      "name": "Железная дверь",
+      "count": 3,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null
+      ],
+      "result": "iron_door",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "oak_boat",
+      "name": "Дубовая лодка",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        null,
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        null,
+        null
+      ],
+      "result": "oak_boat",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "oak_sign",
+      "name": "Дубовая табличка",
+      "count": 3,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        "stick",
+        null
+      ],
+      "result": "oak_sign",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "chest",
+      "name": "Сундук",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ],
+      "result": "chest",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "furnace",
+      "name": "Печь",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        null,
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        "cobblestone"
+      ],
+      "result": "furnace",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "tnt",
+      "name": "Динамит",
+      "count": 1,
+      "grid": [
+        "gunpowder",
+        "sand",
+        "gunpowder",
+        "sand",
+        "gunpowder",
+        "sand",
+        "gunpowder",
+        "sand",
+        "gunpowder"
+      ],
+      "result": "tnt",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "redstone_torch",
+      "name": "Редстоуновый факел",
+      "count": 1,
+      "grid": [
+        "redstone",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "redstone_torch",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "lever",
+      "name": "Рычаг",
+      "count": 1,
+      "grid": [
+        "stick",
+        null,
+        null,
+        "cobblestone",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "lever",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "repeater",
+      "name": "Редстоуновый повторитель",
+      "count": 1,
+      "grid": [
+        "redstone_torch",
+        "redstone",
+        "redstone_torch",
+        "stone",
+        "stone",
+        "stone",
+        null,
+        null,
+        null
+      ],
+      "result": "repeater",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "piston",
+      "name": "Поршень",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "cobblestone",
+        "iron_ingot",
+        "cobblestone",
+        "cobblestone",
+        "redstone",
+        "cobblestone"
+      ],
+      "result": "piston",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "bookshelf",
+      "name": "Книжная полка",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "book",
+        "book",
+        "book",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ],
+      "result": "bookshelf",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "wooden_sword",
+      "name": "Деревянный меч",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        null,
+        null,
+        "oak_planks",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "wooden_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "wooden_pickaxe",
+      "name": "Деревянная кирка",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "wooden_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "wooden_axe",
+      "name": "Деревянный топор",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        null,
+        "oak_planks",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "wooden_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "wooden_shovel",
+      "name": "Деревянная лопата",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "wooden_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "wooden_hoe",
+      "name": "Деревянная мотыга",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "wooden_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "stone_sword",
+      "name": "Каменный меч",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        null,
+        null,
+        "cobblestone",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "stone_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "stone_pickaxe",
+      "name": "Каменная кирка",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "stone_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "stone_axe",
+      "name": "Каменный топор",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        null,
+        "cobblestone",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "stone_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "stone_shovel",
+      "name": "Каменная лопата",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "stone_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "stone_hoe",
+      "name": "Каменная мотыга",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "stone_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "iron_sword",
+      "name": "Железный меч",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        null,
+        "iron_ingot",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "iron_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "iron_pickaxe",
+      "name": "Железная кирка",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "iron_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "iron_axe",
+      "name": "Железный топор",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "iron_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "iron_shovel",
+      "name": "Железная лопата",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "iron_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "iron_hoe",
+      "name": "Железная мотыга",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "iron_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "diamond_sword",
+      "name": "Алмазный меч",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        null,
+        "diamond",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "diamond_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "diamond_pickaxe",
+      "name": "Алмазная кирка",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        "diamond",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "diamond_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "diamond_axe",
+      "name": "Алмазный топор",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "diamond_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "diamond_shovel",
+      "name": "Алмазная лопата",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "diamond_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "id": "diamond_hoe",
+      "name": "Алмазная мотыга",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "diamond_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "iron_helmet",
+      "name": "Железный шлем",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        null,
+        null
+      ],
+      "result": "iron_helmet",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "iron_chestplate",
+      "name": "Железный нагрудник",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot"
+      ],
+      "result": "iron_chestplate",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "iron_leggings",
+      "name": "Железные поножи",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot"
+      ],
+      "result": "iron_leggings",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "iron_boots",
+      "name": "Железные ботинки",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        null,
+        null
+      ],
+      "result": "iron_boots",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "diamond_helmet",
+      "name": "Алмазный шлем",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        null,
+        null,
+        null
+      ],
+      "result": "diamond_helmet",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "id": "diamond_chestplate",
+      "name": "Алмазный нагрудник",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond"
+      ],
+      "result": "diamond_chestplate",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "diamond_leggings",
+      "name": "Алмазные поножи",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        "diamond",
+        null,
+        "diamond"
+      ],
+      "result": "diamond_leggings",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "id": "diamond_boots",
+      "name": "Алмазные ботинки",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        null,
+        null,
+        null
+      ],
+      "result": "diamond_boots",
+      "shapeless": false,
+      "difficulty": 2
+    }
+  ]
+}

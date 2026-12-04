@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tray-menu",
+  "description": "Capability for tray popup menu window",
+  "windows": ["tray-menu"],
+  "permissions": [
+    "core:default"
+  ]
+}

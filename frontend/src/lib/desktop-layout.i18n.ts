@@ -1,0 +1,110 @@
+import { locales, type Locale } from './i18n';
+
+const text = {
+  overviewMode: ['Panel overview', 'Обзор всех панелей', 'Огляд усіх панелей', 'Vista de paneles', 'Przegląd paneli', 'Panelübersicht'],
+  resetLayout: ['Reset layout', 'Сбросить вид', 'Скинути вигляд', 'Restablecer disposición', 'Przywróć układ', 'Layout zurücksetzen'],
+  moveLeft: ['Move left', 'Сдвинуть влево', 'Зсунути вліво', 'Mover a la izquierda', 'Przesuń w lewo', 'Nach links verschieben'],
+  moveRight: ['Move right', 'Сдвинуть вправо', 'Зсунути вправо', 'Mover a la derecha', 'Przesuń w prawo', 'Nach rechts verschieben'],
+  dragHint: ['Drag to move the panel', 'Перетащите панель', 'Перетягніть панель', 'Arrastra el panel para moverlo', 'Przeciągnij panel', 'Panel zum Verschieben ziehen'],
+  resizeHint: ['Drag to resize, double-click to reset', 'Потяните край, чтобы изменить размер. Двойной щелчок сбрасывает размер', 'Потягніть край, щоб змінити розмір. Подвійне клацання скидає розмір', 'Arrastra para cambiar el tamaño. Haz doble clic para restablecerlo', 'Przeciągnij, aby zmienić rozmiar. Kliknij dwukrotnie, aby go przywrócić', 'Zum Ändern der Größe ziehen. Zum Zurücksetzen doppelklicken'],
+  arrange: ['Arrange panels', 'Настроить расположение', 'Налаштувати розташування', 'Organizar paneles', 'Rozmieść panele', 'Panels anordnen'],
+  done: ['Done', 'Готово', 'Готово', 'Listo', 'Gotowe', 'Fertig'],
+  panel: [
+    'Open panel',
+    'Открыть панель',
+    'Відкрити панель',
+    'Abrir panel',
+    'Otwórz panel',
+    'Panel öffnen',
+  ],
+  hideWidget: [
+    'Hide widget',
+    'Скрыть виджет',
+    'Приховати віджет',
+    'Ocultar widget',
+    'Ukryj widżet',
+    'Widget ausblenden',
+  ],
+  layout: [
+    'Window layout',
+    'Расположение окон',
+    'Розташування вікон',
+    'Disposición de ventanas',
+    'Układ okien',
+    'Fensteranordnung',
+  ],
+  flow: ['Columns', 'Колонки', 'Колонки', 'Columnas', 'Kolumny', 'Spalten'],
+  tiles: ['Grid', 'Сетка', 'Сітка', 'Cuadrícula', 'Siatka', 'Raster'],
+  beacon: [
+    'Main panel and widgets',
+    'Главная панель и виджеты',
+    'Головна панель і віджети',
+    'Panel principal y widgets',
+    'Panel główny i widżety',
+    'Hauptpanel und Widgets',
+  ],
+  addFloor: [
+    'Add floor',
+    'Добавить этаж',
+    'Додати поверх',
+    'Añadir piso',
+    'Dodaj piętro',
+    'Etage hinzufügen',
+  ],
+  floor: ['Floor', 'Этаж', 'Поверх', 'Piso', 'Piętro', 'Etage'],
+  floors: [
+    'Floors · Alt+↑ / Alt+↓',
+    'Этажи · Alt+↑ / Alt+↓',
+    'Поверхи · Alt+↑ / Alt+↓',
+    'Pisos · Alt+↑ / Alt+↓',
+    'Piętra · Alt+↑ / Alt+↓',
+    'Etagen · Alt+↑ / Alt+↓',
+  ],
+  bringWindow: [
+    'Bring the selected window here',
+    'Перенести выбранное окно сюда',
+    'Перенести вибране вікно сюди',
+    'Traer la ventana seleccionada',
+    'Przenieś tu wybrane okno',
+    'Gewähltes Fenster hierher verschieben',
+  ],
+  removeFloor: [
+    'Remove floor; keep its windows',
+    'Убрать этаж, сохранив окна',
+    'Прибрати поверх, зберігши вікна',
+    'Quitar piso y conservar ventanas',
+    'Usuń piętro, zachowując okna',
+    'Etage entfernen, Fenster behalten',
+  ],
+  moveUp: [
+    'Move to floor above',
+    'На этаж выше',
+    'На поверх вище',
+    'Subir un piso',
+    'Przenieś piętro wyżej',
+    'Eine Etage nach oben',
+  ],
+  moveDown: [
+    'Move to floor below',
+    'На этаж ниже',
+    'На поверх нижче',
+    'Bajar un piso',
+    'Przenieś piętro niżej',
+    'Eine Etage nach unten',
+  ],
+  emptyFloor: [
+    'No panels on this floor',
+    'На этом этаже пока нет панелей',
+    'На цьому поверсі ще немає панелей',
+    'No hay paneles en este piso',
+    'Na tym piętrze nie ma paneli',
+    'Auf dieser Etage sind keine Panels',
+  ],
+} as const;
+
+export function desktopLayoutText(
+  locale: Locale,
+  key: keyof typeof text
+): string {
+  return text[key][locales.indexOf(locale)] ?? text[key][0];
+}

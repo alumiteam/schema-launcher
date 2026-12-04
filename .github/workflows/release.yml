@@ -1,0 +1,94 @@
+name: Windows build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      SCHEMA_UPDATE_REPOSITORY: ${{ github.repository }}
+      SCHEMA_CURSEFORGE_PROXY_URL: ${{ vars.SCHEMA_CURSEFORGE_PROXY_URL }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Set up native build tools
+        env:
+          MSYS2_DIRECTORY: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value (Join-Path $env:MSYS2_DIRECTORY 'ucrt64/bin')
+          rustup toolchain install 1.98.0-x86_64-pc-windows-gnu --profile minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_DIR=$env:RUNNER_TEMP/schema-launcher-target"
+      - name: Check release version
+        run: |
+          $version = (Get-Content -Raw src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          $cargoVersion = (Select-String '^version\s*=\s*"([^"]+)"' src-tauri/Cargo.toml).Matches[0].Groups[1].Value
+          $frontendVersion = (Get-Content -Raw frontend/package.json | ConvertFrom-Json).version
+          if ($version -ne $cargoVersion -or $version -ne $frontendVersion) { throw 'Release versions must match' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") { throw 'Release tag must match the application version' }
+          if ($env:SCHEMA_CURSEFORGE_PROXY_URL -and $env:SCHEMA_CURSEFORGE_PROXY_URL -notmatch '^https://[^/@?#]+/v1/?$') { throw 'The optional CurseForge proxy override must be an HTTPS URL ending in /v1' }
+      - run: npm --prefix frontend ci
+      - run: node --test server/curseforge.test.mjs
+      - run: npm --prefix frontend run check
+      - run: npm --prefix frontend test
+      - name: Build launcher and portable archive
+        run: ./build/build-release.ps1
+      - name: Test native launcher
+        run: cargo +1.98.0-x86_64-pc-windows-gnu test --release --locked --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=1
+      - name: Test bootstrapper extraction
+        working-directory: src-bootstrapper
+        run: |
+          windres launcher.test.rc -O coff -o "$env:RUNNER_TEMP/launcher.test.res"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gcc -Wall -Wextra -Werror launcher.test.c "$env:RUNNER_TEMP/launcher.test.res" -o "$env:RUNNER_TEMP/launcher.test.exe" -luser32
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP/launcher.test.exe"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-portable
+          path: |
+            build/Schema-Launcher-*-windows-x64.zip
+            build/Schema-Launcher-*-windows-x64.zip.sha256
+          if-no-files-found: error
+
+  draft-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-portable
+      - name: Create GitHub release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="Schema-Launcher-${GITHUB_REF_NAME}-windows-x64.zip"
+          sha256sum --check "$zip.sha256"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Leaving it unchanged."
+            exit 0
+          fi
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes "$GITHUB_REF_NAME" "$zip" "$zip.sha256"
