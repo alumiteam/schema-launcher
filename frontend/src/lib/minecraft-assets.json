@@ -1,0 +1,1438 @@
+{
+  "recipes": [
+    {
+      "source": "data/minecraft/recipe/stick.json",
+      "id": "stick",
+      "name": "Палка",
+      "count": 4,
+      "grid": [
+        "oak_planks",
+        null,
+        null,
+        "oak_planks",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "stick",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/torch.json",
+      "id": "torch",
+      "name": "Факел",
+      "count": 4,
+      "grid": [
+        "coal",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "torch",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/crafting_table.json",
+      "id": "crafting_table",
+      "name": "Верстак",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        null,
+        "oak_planks",
+        "oak_planks",
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "crafting_table",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/ladder.json",
+      "id": "ladder",
+      "name": "Лестница",
+      "count": 3,
+      "grid": [
+        "stick",
+        null,
+        "stick",
+        "stick",
+        "stick",
+        "stick",
+        "stick",
+        null,
+        "stick"
+      ],
+      "result": "ladder",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/bucket.json",
+      "id": "bucket",
+      "name": "Ведро",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "bucket",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/paper.json",
+      "id": "paper",
+      "name": "Бумага",
+      "count": 3,
+      "grid": [
+        "sugar_cane",
+        "sugar_cane",
+        "sugar_cane",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "paper",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/golden_apple.json",
+      "id": "golden_apple",
+      "name": "Золотое яблоко",
+      "count": 1,
+      "grid": [
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot",
+        "apple",
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot",
+        "gold_ingot"
+      ],
+      "result": "golden_apple",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/book.json",
+      "id": "book",
+      "name": "Книга",
+      "count": 1,
+      "grid": [
+        "paper",
+        "paper",
+        "paper",
+        "leather",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "book",
+      "shapeless": true,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/flint_and_steel.json",
+      "id": "flint_and_steel",
+      "name": "Огниво",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "flint",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "flint_and_steel",
+      "shapeless": true,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/bow.json",
+      "id": "bow",
+      "name": "Лук",
+      "count": 1,
+      "grid": [
+        null,
+        "stick",
+        "string",
+        "stick",
+        null,
+        "string",
+        null,
+        "stick",
+        "string"
+      ],
+      "result": "bow",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/arrow.json",
+      "id": "arrow",
+      "name": "Стрела",
+      "count": 4,
+      "grid": [
+        "flint",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "feather",
+        null,
+        null
+      ],
+      "result": "arrow",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/fishing_rod.json",
+      "id": "fishing_rod",
+      "name": "Удочка",
+      "count": 1,
+      "grid": [
+        null,
+        null,
+        "stick",
+        null,
+        "stick",
+        "string",
+        "stick",
+        null,
+        "string"
+      ],
+      "result": "fishing_rod",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/compass.json",
+      "id": "compass",
+      "name": "Компас",
+      "count": 1,
+      "grid": [
+        null,
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "redstone",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null
+      ],
+      "result": "compass",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/clock.json",
+      "id": "clock",
+      "name": "Часы",
+      "count": 1,
+      "grid": [
+        null,
+        "gold_ingot",
+        null,
+        "gold_ingot",
+        "redstone",
+        "gold_ingot",
+        null,
+        "gold_ingot",
+        null
+      ],
+      "result": "clock",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/iron_door.json",
+      "id": "iron_door",
+      "name": "Железная дверь",
+      "count": 3,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null
+      ],
+      "result": "iron_door",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/oak_boat.json",
+      "id": "oak_boat",
+      "name": "Дубовая лодка",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        null,
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        null,
+        null
+      ],
+      "result": "oak_boat",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/oak_sign.json",
+      "id": "oak_sign",
+      "name": "Дубовая табличка",
+      "count": 3,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        "stick",
+        null
+      ],
+      "result": "oak_sign",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/chest.json",
+      "id": "chest",
+      "name": "Сундук",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ],
+      "result": "chest",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/furnace.json",
+      "id": "furnace",
+      "name": "Печь",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        null,
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        "cobblestone"
+      ],
+      "result": "furnace",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/tnt.json",
+      "id": "tnt",
+      "name": "Динамит",
+      "count": 1,
+      "grid": [
+        "gunpowder",
+        "sand",
+        "gunpowder",
+        "sand",
+        "gunpowder",
+        "sand",
+        "gunpowder",
+        "sand",
+        "gunpowder"
+      ],
+      "result": "tnt",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/redstone_torch.json",
+      "id": "redstone_torch",
+      "name": "Редстоуновый факел",
+      "count": 1,
+      "grid": [
+        "redstone",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "redstone_torch",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/lever.json",
+      "id": "lever",
+      "name": "Рычаг",
+      "count": 1,
+      "grid": [
+        "stick",
+        null,
+        null,
+        "cobblestone",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "result": "lever",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/repeater.json",
+      "id": "repeater",
+      "name": "Редстоуновый повторитель",
+      "count": 1,
+      "grid": [
+        "redstone_torch",
+        "redstone",
+        "redstone_torch",
+        "stone",
+        "stone",
+        "stone",
+        null,
+        null,
+        null
+      ],
+      "result": "repeater",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/piston.json",
+      "id": "piston",
+      "name": "Поршень",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "cobblestone",
+        "iron_ingot",
+        "cobblestone",
+        "cobblestone",
+        "redstone",
+        "cobblestone"
+      ],
+      "result": "piston",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/bookshelf.json",
+      "id": "bookshelf",
+      "name": "Книжная полка",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        "book",
+        "book",
+        "book",
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ],
+      "result": "bookshelf",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/wooden_sword.json",
+      "id": "wooden_sword",
+      "name": "Деревянный меч",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        null,
+        null,
+        "oak_planks",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "wooden_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/wooden_pickaxe.json",
+      "id": "wooden_pickaxe",
+      "name": "Деревянная кирка",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "wooden_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/wooden_axe.json",
+      "id": "wooden_axe",
+      "name": "Деревянный топор",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        null,
+        "oak_planks",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "wooden_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/wooden_shovel.json",
+      "id": "wooden_shovel",
+      "name": "Деревянная лопата",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "wooden_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/wooden_hoe.json",
+      "id": "wooden_hoe",
+      "name": "Деревянная мотыга",
+      "count": 1,
+      "grid": [
+        "oak_planks",
+        "oak_planks",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "wooden_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/stone_sword.json",
+      "id": "stone_sword",
+      "name": "Каменный меч",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        null,
+        null,
+        "cobblestone",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "stone_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/stone_pickaxe.json",
+      "id": "stone_pickaxe",
+      "name": "Каменная кирка",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "stone_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/stone_axe.json",
+      "id": "stone_axe",
+      "name": "Каменный топор",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        null,
+        "cobblestone",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "stone_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/stone_shovel.json",
+      "id": "stone_shovel",
+      "name": "Каменная лопата",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "stone_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/stone_hoe.json",
+      "id": "stone_hoe",
+      "name": "Каменная мотыга",
+      "count": 1,
+      "grid": [
+        "cobblestone",
+        "cobblestone",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "stone_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/iron_sword.json",
+      "id": "iron_sword",
+      "name": "Железный меч",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        null,
+        "iron_ingot",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "iron_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/iron_pickaxe.json",
+      "id": "iron_pickaxe",
+      "name": "Железная кирка",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "iron_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/iron_axe.json",
+      "id": "iron_axe",
+      "name": "Железный топор",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "iron_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/iron_shovel.json",
+      "id": "iron_shovel",
+      "name": "Железная лопата",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "iron_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/iron_hoe.json",
+      "id": "iron_hoe",
+      "name": "Железная мотыга",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "iron_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_sword.json",
+      "id": "diamond_sword",
+      "name": "Алмазный меч",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        null,
+        "diamond",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "diamond_sword",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_pickaxe.json",
+      "id": "diamond_pickaxe",
+      "name": "Алмазная кирка",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        "diamond",
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "diamond_pickaxe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_axe.json",
+      "id": "diamond_axe",
+      "name": "Алмазный топор",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "diamond_axe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_shovel.json",
+      "id": "diamond_shovel",
+      "name": "Алмазная лопата",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null,
+        null
+      ],
+      "result": "diamond_shovel",
+      "shapeless": false,
+      "difficulty": 1
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_hoe.json",
+      "id": "diamond_hoe",
+      "name": "Алмазная мотыга",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        null,
+        null,
+        "stick",
+        null,
+        null,
+        "stick",
+        null
+      ],
+      "result": "diamond_hoe",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/iron_helmet.json",
+      "id": "iron_helmet",
+      "name": "Железный шлем",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        null,
+        null
+      ],
+      "result": "iron_helmet",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/iron_chestplate.json",
+      "id": "iron_chestplate",
+      "name": "Железный нагрудник",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot"
+      ],
+      "result": "iron_chestplate",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/iron_leggings.json",
+      "id": "iron_leggings",
+      "name": "Железные поножи",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot"
+      ],
+      "result": "iron_leggings",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/iron_boots.json",
+      "id": "iron_boots",
+      "name": "Железные ботинки",
+      "count": 1,
+      "grid": [
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        "iron_ingot",
+        null,
+        "iron_ingot",
+        null,
+        null,
+        null
+      ],
+      "result": "iron_boots",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_helmet.json",
+      "id": "diamond_helmet",
+      "name": "Алмазный шлем",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        null,
+        null,
+        null
+      ],
+      "result": "diamond_helmet",
+      "shapeless": false,
+      "difficulty": 2
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_chestplate.json",
+      "id": "diamond_chestplate",
+      "name": "Алмазный нагрудник",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond"
+      ],
+      "result": "diamond_chestplate",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_leggings.json",
+      "id": "diamond_leggings",
+      "name": "Алмазные поножи",
+      "count": 1,
+      "grid": [
+        "diamond",
+        "diamond",
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        "diamond",
+        null,
+        "diamond"
+      ],
+      "result": "diamond_leggings",
+      "shapeless": false,
+      "difficulty": 3
+    },
+    {
+      "source": "data/minecraft/recipe/diamond_boots.json",
+      "id": "diamond_boots",
+      "name": "Алмазные ботинки",
+      "count": 1,
+      "grid": [
+        "diamond",
+        null,
+        "diamond",
+        "diamond",
+        null,
+        "diamond",
+        null,
+        null,
+        null
+      ],
+      "result": "diamond_boots",
+      "shapeless": false,
+      "difficulty": 2
+    }
+  ],
+  "clientUrl": "https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar",
+  "metadataUrl": "https://piston-meta.mojang.com/v1/packages/5df1795e16eea19d75b923d66ecca9ce183353c5/26.3.json",
+  "version": "26.3",
+  "items": {
+    "grass_block": {
+      "name": "Дёрн",
+      "top": "/game/mojang/derived/grass_top.png",
+      "side": "/game/mojang/derived/grass_side.png",
+      "front": "/game/mojang/derived/grass_side.png"
+    },
+    "gold_ore": {
+      "name": "Золотая руда",
+      "top": "/game/mojang/block/gold_ore.png",
+      "side": "/game/mojang/block/gold_ore.png",
+      "front": "/game/mojang/block/gold_ore.png"
+    },
+    "tnt": {
+      "name": "Динамит",
+      "top": "/game/mojang/block/tnt_top.png",
+      "side": "/game/mojang/block/tnt_side.png",
+      "front": "/game/mojang/block/tnt_side.png"
+    },
+    "piston": {
+      "name": "Поршень",
+      "top": "/game/mojang/block/piston_top.png",
+      "side": "/game/mojang/block/piston_side.png",
+      "front": "/game/mojang/block/piston_side.png"
+    },
+    "snow_block": {
+      "name": "Блок снега",
+      "top": "/game/mojang/block/snow.png",
+      "side": "/game/mojang/block/snow.png",
+      "front": "/game/mojang/block/snow.png"
+    },
+    "obsidian": {
+      "name": "Обсидиан",
+      "top": "/game/mojang/block/obsidian.png",
+      "side": "/game/mojang/block/obsidian.png",
+      "front": "/game/mojang/block/obsidian.png"
+    },
+    "cobblestone": {
+      "name": "Булыжник",
+      "top": "/game/mojang/block/cobblestone.png",
+      "side": "/game/mojang/block/cobblestone.png",
+      "front": "/game/mojang/block/cobblestone.png"
+    },
+    "furnace": {
+      "name": "Печь",
+      "top": "/game/mojang/block/furnace_top.png",
+      "side": "/game/mojang/block/furnace_side.png",
+      "front": "/game/mojang/block/furnace_front.png"
+    },
+    "stone": {
+      "name": "Камень",
+      "top": "/game/mojang/block/stone.png",
+      "side": "/game/mojang/block/stone.png",
+      "front": "/game/mojang/block/stone.png"
+    },
+    "crafting_table": {
+      "name": "Верстак",
+      "top": "/game/mojang/block/crafting_table_top.png",
+      "side": "/game/mojang/block/crafting_table_side.png",
+      "front": "/game/mojang/block/crafting_table_front.png"
+    },
+    "sand": {
+      "name": "Песок",
+      "top": "/game/mojang/block/sand.png",
+      "side": "/game/mojang/block/sand.png",
+      "front": "/game/mojang/block/sand.png"
+    },
+    "bricks": {
+      "name": "Кирпичи",
+      "top": "/game/mojang/block/bricks.png",
+      "side": "/game/mojang/block/bricks.png",
+      "front": "/game/mojang/block/bricks.png"
+    },
+    "netherrack": {
+      "name": "Незерак",
+      "top": "/game/mojang/block/netherrack.png",
+      "side": "/game/mojang/block/netherrack.png",
+      "front": "/game/mojang/block/netherrack.png"
+    },
+    "end_stone": {
+      "name": "Эндерняк",
+      "top": "/game/mojang/block/end_stone.png",
+      "side": "/game/mojang/block/end_stone.png",
+      "front": "/game/mojang/block/end_stone.png"
+    },
+    "oak_planks": {
+      "name": "Дубовые доски",
+      "top": "/game/mojang/block/oak_planks.png",
+      "side": "/game/mojang/block/oak_planks.png",
+      "front": "/game/mojang/block/oak_planks.png"
+    },
+    "emerald_ore": {
+      "name": "Изумрудная руда",
+      "top": "/game/mojang/block/emerald_ore.png",
+      "side": "/game/mojang/block/emerald_ore.png",
+      "front": "/game/mojang/block/emerald_ore.png"
+    },
+    "diamond_ore": {
+      "name": "Алмазная руда",
+      "top": "/game/mojang/block/diamond_ore.png",
+      "side": "/game/mojang/block/diamond_ore.png",
+      "front": "/game/mojang/block/diamond_ore.png"
+    },
+    "bookshelf": {
+      "name": "Книжная полка",
+      "top": "/game/mojang/block/oak_planks.png",
+      "side": "/game/mojang/block/bookshelf.png",
+      "front": "/game/mojang/block/bookshelf.png"
+    },
+    "redstone_ore": {
+      "name": "Редстоуновая руда",
+      "top": "/game/mojang/block/redstone_ore.png",
+      "side": "/game/mojang/block/redstone_ore.png",
+      "front": "/game/mojang/block/redstone_ore.png"
+    },
+    "oak_log": {
+      "name": "Дубовое бревно",
+      "top": "/game/mojang/block/oak_log_top.png",
+      "side": "/game/mojang/block/oak_log.png",
+      "front": "/game/mojang/block/oak_log.png"
+    },
+    "command_block": {
+      "name": "Командный блок",
+      "top": "/game/mojang/block/command_block_back.png",
+      "side": "/game/mojang/block/command_block_side.png",
+      "front": "/game/mojang/block/command_block_front.png"
+    },
+    "chest": {
+      "name": "Сундук",
+      "top": "/game/mojang/derived/chest_top.png",
+      "side": "/game/mojang/derived/chest_side.png",
+      "front": "/game/mojang/derived/chest_front.png"
+    },
+    "stick": {
+      "name": "Палка",
+      "image": "/game/mojang/item/stick.png"
+    },
+    "torch": {
+      "name": "Факел",
+      "image": "/game/mojang/block/torch.png"
+    },
+    "coal": {
+      "name": "Уголь",
+      "image": "/game/mojang/item/coal.png"
+    },
+    "ladder": {
+      "name": "Лестница",
+      "image": "/game/mojang/block/ladder.png"
+    },
+    "bucket": {
+      "name": "Ведро",
+      "image": "/game/mojang/item/bucket.png"
+    },
+    "iron_ingot": {
+      "name": "Железный слиток",
+      "image": "/game/mojang/item/iron_ingot.png"
+    },
+    "paper": {
+      "name": "Бумага",
+      "image": "/game/mojang/item/paper.png"
+    },
+    "sugar_cane": {
+      "name": "Сахарный тростник",
+      "image": "/game/mojang/item/sugar_cane.png"
+    },
+    "golden_apple": {
+      "name": "Золотое яблоко",
+      "image": "/game/mojang/item/golden_apple.png"
+    },
+    "gold_ingot": {
+      "name": "Золотой слиток",
+      "image": "/game/mojang/item/gold_ingot.png"
+    },
+    "apple": {
+      "name": "Яблоко",
+      "image": "/game/mojang/item/apple.png"
+    },
+    "book": {
+      "name": "Книга",
+      "image": "/game/mojang/item/book.png"
+    },
+    "leather": {
+      "name": "Кожа",
+      "image": "/game/mojang/item/leather.png"
+    },
+    "flint_and_steel": {
+      "name": "Огниво",
+      "image": "/game/mojang/item/flint_and_steel.png"
+    },
+    "flint": {
+      "name": "Кремень",
+      "image": "/game/mojang/item/flint.png"
+    },
+    "bow": {
+      "name": "Лук",
+      "image": "/game/mojang/item/bow.png"
+    },
+    "string": {
+      "name": "Нить",
+      "image": "/game/mojang/item/string.png"
+    },
+    "arrow": {
+      "name": "Стрела",
+      "image": "/game/mojang/item/arrow.png"
+    },
+    "feather": {
+      "name": "Перо",
+      "image": "/game/mojang/item/feather.png"
+    },
+    "fishing_rod": {
+      "name": "Удочка",
+      "image": "/game/mojang/item/fishing_rod.png"
+    },
+    "compass": {
+      "name": "Компас",
+      "image": "/game/mojang/item/compass_16.png"
+    },
+    "redstone": {
+      "name": "Редстоуновая пыль",
+      "image": "/game/mojang/item/redstone.png"
+    },
+    "clock": {
+      "name": "Часы",
+      "image": "/game/mojang/item/clock_00.png"
+    },
+    "iron_door": {
+      "name": "Железная дверь",
+      "image": "/game/mojang/item/iron_door.png"
+    },
+    "oak_boat": {
+      "name": "Дубовая лодка",
+      "image": "/game/mojang/item/oak_boat.png"
+    },
+    "oak_sign": {
+      "name": "Дубовая табличка",
+      "image": "/game/mojang/item/oak_sign.png"
+    },
+    "gunpowder": {
+      "name": "Порох",
+      "image": "/game/mojang/item/gunpowder.png"
+    },
+    "redstone_torch": {
+      "name": "Редстоуновый факел",
+      "image": "/game/mojang/block/redstone_torch.png"
+    },
+    "lever": {
+      "name": "Рычаг",
+      "image": "/game/mojang/block/lever.png"
+    },
+    "repeater": {
+      "name": "Редстоуновый повторитель",
+      "image": "/game/mojang/item/repeater.png"
+    },
+    "wooden_sword": {
+      "name": "Деревянный меч",
+      "image": "/game/mojang/item/wooden_sword.png"
+    },
+    "wooden_pickaxe": {
+      "name": "Деревянная кирка",
+      "image": "/game/mojang/item/wooden_pickaxe.png"
+    },
+    "wooden_axe": {
+      "name": "Деревянный топор",
+      "image": "/game/mojang/item/wooden_axe.png"
+    },
+    "wooden_shovel": {
+      "name": "Деревянная лопата",
+      "image": "/game/mojang/item/wooden_shovel.png"
+    },
+    "wooden_hoe": {
+      "name": "Деревянная мотыга",
+      "image": "/game/mojang/item/wooden_hoe.png"
+    },
+    "stone_sword": {
+      "name": "Каменный меч",
+      "image": "/game/mojang/item/stone_sword.png"
+    },
+    "stone_pickaxe": {
+      "name": "Каменная кирка",
+      "image": "/game/mojang/item/stone_pickaxe.png"
+    },
+    "stone_axe": {
+      "name": "Каменный топор",
+      "image": "/game/mojang/item/stone_axe.png"
+    },
+    "stone_shovel": {
+      "name": "Каменная лопата",
+      "image": "/game/mojang/item/stone_shovel.png"
+    },
+    "stone_hoe": {
+      "name": "Каменная мотыга",
+      "image": "/game/mojang/item/stone_hoe.png"
+    },
+    "iron_sword": {
+      "name": "Железный меч",
+      "image": "/game/mojang/item/iron_sword.png"
+    },
+    "iron_pickaxe": {
+      "name": "Железная кирка",
+      "image": "/game/mojang/item/iron_pickaxe.png"
+    },
+    "iron_axe": {
+      "name": "Железный топор",
+      "image": "/game/mojang/item/iron_axe.png"
+    },
+    "iron_shovel": {
+      "name": "Железная лопата",
+      "image": "/game/mojang/item/iron_shovel.png"
+    },
+    "iron_hoe": {
+      "name": "Железная мотыга",
+      "image": "/game/mojang/item/iron_hoe.png"
+    },
+    "diamond_sword": {
+      "name": "Алмазный меч",
+      "image": "/game/mojang/item/diamond_sword.png"
+    },
+    "diamond": {
+      "name": "Алмаз",
+      "image": "/game/mojang/item/diamond.png"
+    },
+    "diamond_pickaxe": {
+      "name": "Алмазная кирка",
+      "image": "/game/mojang/item/diamond_pickaxe.png"
+    },
+    "diamond_axe": {
+      "name": "Алмазный топор",
+      "image": "/game/mojang/item/diamond_axe.png"
+    },
+    "diamond_shovel": {
+      "name": "Алмазная лопата",
+      "image": "/game/mojang/item/diamond_shovel.png"
+    },
+    "diamond_hoe": {
+      "name": "Алмазная мотыга",
+      "image": "/game/mojang/item/diamond_hoe.png"
+    },
+    "iron_helmet": {
+      "name": "Железный шлем",
+      "image": "/game/mojang/item/iron_helmet.png"
+    },
+    "iron_chestplate": {
+      "name": "Железный нагрудник",
+      "image": "/game/mojang/item/iron_chestplate.png"
+    },
+    "iron_leggings": {
+      "name": "Железные поножи",
+      "image": "/game/mojang/item/iron_leggings.png"
+    },
+    "iron_boots": {
+      "name": "Железные ботинки",
+      "image": "/game/mojang/item/iron_boots.png"
+    },
+    "diamond_helmet": {
+      "name": "Алмазный шлем",
+      "image": "/game/mojang/item/diamond_helmet.png"
+    },
+    "diamond_chestplate": {
+      "name": "Алмазный нагрудник",
+      "image": "/game/mojang/item/diamond_chestplate.png"
+    },
+    "diamond_leggings": {
+      "name": "Алмазные поножи",
+      "image": "/game/mojang/item/diamond_leggings.png"
+    },
+    "diamond_boots": {
+      "name": "Алмазные ботинки",
+      "image": "/game/mojang/item/diamond_boots.png"
+    }
+  },
+  "clientSha1": "e877b6a07acd633fb3bb475002175cec036e7b87"
+}

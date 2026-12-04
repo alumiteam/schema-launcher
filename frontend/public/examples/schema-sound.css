@@ -1,0 +1,30 @@
+/* This CSS only styles the isolated, transparent effect layer. */
+.schema-sound-effect::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  border: 3px solid #58d7bc;
+  box-shadow: inset 0 0 70px #58d7bc22;
+  opacity: 0;
+  animation: schema-pulse 0.45s ease-out;
+}
+.schema-sound-effect[data-event='error']::after {
+  border-color: #f08777;
+  box-shadow: inset 0 0 70px #f0877733;
+}
+.schema-sound-effect[data-event='profileSwitch']::after {
+  border-color: #ad87ee;
+}
+@keyframes schema-pulse {
+  10% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schema-sound-effect::after {
+    animation: none;
+  }
+}

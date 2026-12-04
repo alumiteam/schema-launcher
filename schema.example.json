@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 2,
+  "library": {
+    "iconSize": 58,
+    "categories": [
+      { "id": "survival", "name": "Survival" },
+      { "id": "modded", "name": "Modded" }
+    ]
+  },
+  "accounts": [
+    {
+      "id": "offline:default",
+      "type": "offline",
+      "username": "Player",
+      "uuid": ""
+    }
+  ],
+  "activeAccountId": "offline:default",
+  "versionSelection": {
+    "version": "1.20.1",
+    "loader": "Fabric",
+    "loaderVersion": "0.16.10"
+  },
+  "profiles": [
+    {
+      "id": "main-profile",
+      "name": "Main Profile",
+      "description": "Your everyday adventure",
+      "instanceId": "vanilla-1-21",
+      "icon": "grass"
+    },
+    {
+      "id": "modded-profile",
+      "name": "Modded 1.20",
+      "description": "A little more possibility",
+      "instanceId": "fabric-1-20",
+      "icon": "craft"
+    },
+    {
+      "id": "snapshot-profile",
+      "name": "Snapshot Test",
+      "description": "A look at what is next",
+      "instanceId": "snapshot-24w14a",
+      "icon": "experiment"
+    }
+  ],
+  "instances": [
+    {
+      "id": "vanilla-1-21",
+      "categoryId": "survival",
+      "name": "Vanilla 1.21",
+      "version": "1.21",
+      "loader": "Vanilla",
+      "description": "Minecraft, just as you know it."
+    },
+    {
+      "id": "fabric-1-20",
+      "categoryId": "modded",
+      "name": "Fabric 1.20.1",
+      "version": "1.20.1",
+      "loader": "Fabric",
+      "loaderVersion": "0.16.10",
+      "description": "A lightweight foundation for your favorite mods."
+    },
+    {
+      "id": "snapshot-24w14a",
+      "name": "Snapshot 24w14a",
+      "version": "24w14a",
+      "loader": "Vanilla",
+      "description": "Try the next chapter of Minecraft."
+    }
+  ],
+  "activeProfileId": "main-profile",
+  "settings": {
+    "developerMode": false,
+    "developerOutlines": false,
+    "developer": {
+      "showWelcomeOnLaunch": false,
+      "performanceOverlay": false,
+      "disableAnimations": false,
+      "disableBlur": false,
+      "freezeBackground": false,
+      "pauseWidgets": false,
+      "pauseBackgroundTasks": false,
+      "diagnosticsIntervalMS": 2000
+    },
+    "autoTune": true,
+    "autoTuneMods": true,
+    "preferredGC": "auto",
+    "performanceMode": "balanced",
+    "closeLauncherAfterLaunch": false,
+    "experience": {
+      "sound": {
+        "enabled": false,
+        "theme": "retro",
+        "volume": 0.35,
+        "script": "",
+        "stylesheet": "",
+        "clips": {
+          "playClick": "",
+          "gameStarted": "",
+          "error": "",
+          "profileSwitch": "",
+          "welcomeComplete": ""
+        }
+      },
+      "background": {
+        "mode": "block",
+        "wallpaper": "",
+        "skin": "",
+        "motion": true
+      }
+    },
+    "imgurClientId": "",
+    "discordRPCEnabled": true,
+    "microsoftClientId": "",
+    "username": "Player",
+    "memoryMB": 4096,
+    "gameDirectory": "",
+    "javaPath": "",
+    "mainClass": "",
+    "classPath": "",
+    "gameArgs": "",
+    "javaArgs": "",
+    "compact": false,
+    "accent": "teal",
+    "locale": "ru",
+    "theme": "dark",
+    "accentColor": "#8ebcb3",
+    "glassEnabled": true,
+    "glassBlur": 26,
+    "glassOpacity": 0.74
+  },
+  "widgets": ["resources", "topservers", "screenshots", "timer", "links"],
+  "widgetData": {
+    "timer": { "minutes": 25, "remaining": 1500, "endsAt": null },
+    "links": []
+  },
+  "servers": [],
+  "notes": "",
+  "layout": {
+    "mode": "dashboard",
+    "order": ["profiles", "versions", "plugins", "launch"]
+  }
+}
