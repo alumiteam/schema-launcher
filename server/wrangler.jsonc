@@ -1,0 +1,12 @@
+{
+  "name": "schema-launcher-curseforge",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "secrets": { "required": ["SCHEMA_CURSEFORGE_API_KEY"] },
+  "ratelimits": [
+    { "name": "CLIENT_LIMIT", "namespace_id": "8432432", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

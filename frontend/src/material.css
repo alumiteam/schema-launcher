@@ -1,0 +1,1579 @@
+/* One shared Material You layer for the desktop shell and feature panels. */
+#app > .app-shell {
+  --nav-width: calc(92px + 4 * var(--ui-text-offset, 0px));
+  --nav-inset: 12px;
+  --workspace-edge-inset: 12px;
+  --workspace-padding: 12px;
+  --workspace-card-inset: 16px;
+  --workspace-dock-inset: calc(var(--nav-width) + var(--nav-inset) + 4px);
+  font-family: var(--font-sans, 'Roboto', 'Segoe UI', system-ui, sans-serif);
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  line-height: 1.5;
+  background: var(--page);
+  color: var(--text);
+}
+#app > .app-shell .instance-workspace {
+  min-width: 0;
+  margin-inline: var(--workspace-dock-inset) var(--workspace-edge-inset);
+}
+#app > .app-shell[data-navigation-side='right'] .instance-workspace {
+  margin-inline: var(--workspace-edge-inset) var(--workspace-dock-inset);
+}
+#app > .app-shell .instance-desktop {
+  padding: 0 var(--workspace-padding) var(--workspace-padding);
+  gap: 12px;
+}
+#app > .app-shell .workspace-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+#app > .app-shell .workspace-toolbar-left {
+  display: grid;
+  grid-template-columns: minmax(0, 320px);
+  gap: 12px;
+  min-width: 0;
+  overflow: visible;
+}
+#app > .app-shell .workspace-toolbar-left:has(.workspace-panel-picker) {
+  grid-template-columns: minmax(0, 320px) minmax(0, 180px);
+}
+#app > .app-shell .workspace-panel-picker {
+  width: 100%;
+  min-width: 0;
+}
+#app > .app-shell .workspace-panel-picker .select-trigger {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 8px;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell .workspace-panel-picker .select-trigger.expanded {
+  box-shadow: none;
+  border-color: var(--m3-outline);
+}
+#app > .app-shell .workspace-panel-picker .select-popup {
+  background: var(--m3-surface-container);
+  border-color: var(--m3-outline-variant);
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+  box-shadow: 0 4px 12px rgba(var(--shadow), 0.18);
+}
+#app > .app-shell .workspace-panel-picker .select-option {
+  padding: 0 8px;
+  gap: 8px;
+  border-radius: calc(8px * var(--ui-corner-factor, 1));
+}
+.workspace-panel-picker .select-list {
+  padding-right: 0;
+  scrollbar-width: thin;
+}
+.workspace-panel-picker .select-option .option-label {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  font-weight: 450;
+}
+.workspace-panel-picker :is(.select-trigger, .select-option) > svg {
+  flex-shrink: 0;
+}
+#app > .app-shell .workspace-panel-picker .select-option.selected {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--m3-primary-container) 54%, var(--m3-surface-container));
+  color: var(--text);
+}
+#app > .app-shell .workspace-panel-picker .select-option.selected > svg {
+  color: var(--m3-on-primary-container);
+}
+#app > .app-shell .workspace-panel-picker .select-option.active {
+  outline: 1px solid var(--m3-outline-variant);
+  outline-offset: -1px;
+}
+#app > .app-shell .workspace-toolbar-right {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  justify-content: flex-start;
+  margin-left: 0;
+  gap: 8px;
+}
+#app > .app-shell .shell-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--m3-shape-full);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+#app > .app-shell .workspace-toolbar-right .shell-icon-button {
+  background: var(--surface-soft);
+}
+#app > .app-shell .shell-icon-button:enabled:hover {
+  color: var(--text);
+  background: var(--m3-surface-container-high);
+}
+#app > .app-shell .shell-icon-button:is(.active, [aria-pressed='true']) {
+  color: var(--m3-on-primary-container);
+  background: var(--m3-primary-container);
+}
+#app > .app-shell .workspace-toolbar-right .add-action {
+  border-radius: var(--m3-shape-small);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+#app > .app-shell .workspace-toolbar-right .add-action:hover {
+  background: var(--accent-hover, var(--accent));
+}
+#app > .app-shell .workspace-toolbar-center {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  margin-left: 0;
+  justify-content: flex-start;
+  min-width: 0;
+}
+#app > .app-shell .floor-switcher {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#app > .app-shell .floor-markers {
+  overflow-x: auto;
+  max-width: 100%;
+  gap: 6px;
+}
+#app > .app-shell .floor-tab {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  color: var(--text-soft);
+}
+#app > .app-shell .floor-tab.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+#app > .app-shell .floor-tab > span {
+  width: auto;
+  height: auto;
+  background: transparent;
+}
+#app > .app-shell .desktop-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 320px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  color: var(--muted);
+  box-shadow: none;
+}
+#app > .app-shell .desktop-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  color: var(--text);
+}
+#app > .app-shell .workspace-window-title {
+  flex: 1;
+  overflow: hidden;
+}
+#app > .app-shell .workspace-window-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#app > .app-shell .toolbar-action {
+  height: 44px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  border: 0;
+  padding-inline: 20px;
+  box-shadow: none;
+}
+#app > .app-shell .workspace-strip {
+  gap: 16px;
+  padding: 0 0 8px;
+}
+#app > .app-shell .workspace-strip[data-layout='tiles'] {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(390px, 460px);
+}
+#app > .app-shell .workspace-overview .workspace-strip[data-layout='tiles'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+#app > .app-shell .developer-badge {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+#app > .app-shell .workspace-col-resizer::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 32px;
+  right: 3px;
+  top: calc(50% - 16px);
+  border-radius: 3px;
+  background: var(--m3-outline-variant);
+}
+#app > .app-shell .workspace-column {
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  border-color: transparent;
+  background: var(--win-surface);
+  box-shadow: none;
+}
+#app > .app-shell .workspace-column.workspace-focused {
+  border-color: transparent;
+}
+#app > .app-shell .workspace-window-header {
+  min-height: 52px;
+  padding: 8px var(--workspace-card-inset);
+  background: transparent;
+  border: 0;
+  font-size: calc(15px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .workspace-window-title > svg {
+  flex: none;
+}
+#app > .app-shell .workspace-move-btn {
+  width: 32px;
+  height: 32px;
+}
+#app > .app-shell .workspace-close-btn {
+  width: 32px;
+  height: 32px;
+  background: var(--surface-soft);
+  border: 0;
+}
+#app > .app-shell .workspace-inspector-body {
+  padding: 0 var(--workspace-card-inset) var(--workspace-card-inset);
+}
+#app > .app-shell :is(.workspace-library-controls-bar, .desktop-canvas) {
+  padding-inline: var(--workspace-card-inset);
+}
+#app > .app-shell .selected-summary {
+  background: var(--surface-soft);
+  border: 0;
+  box-shadow: none;
+  padding: 20px;
+}
+#app > .app-shell .selected-summary h2 {
+  font-size: calc(22px + var(--ui-text-offset, 0px));
+  letter-spacing: -0.4px;
+}
+#app > .app-shell .selected-version {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .selected-icon {
+  border: 0;
+  background: var(--m3-primary-container);
+}
+#app > .app-shell .launch-action {
+  min-height: 56px;
+  margin-top: 16px;
+  font-size: calc(16px + var(--ui-text-offset, 0px));
+  box-shadow: none;
+  letter-spacing: 0;
+}
+#app > .app-shell .detail-actions {
+  border: 0;
+  gap: 8px;
+}
+#app > .app-shell .detail-actions button {
+  height: auto;
+  min-height: 48px;
+  white-space: normal;
+  overflow: visible;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  font-weight: 500;
+  border: 0;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  padding: 10px 12px;
+}
+#app > .app-shell .widget {
+  padding: 24px;
+  border-radius: calc(28px * var(--ui-corner-factor, 1));
+  border: 0;
+}
+#app > .app-shell .workspace-widget-body .widget {
+  border-radius: 0;
+  padding: 0 var(--workspace-card-inset) var(--workspace-card-inset);
+}
+#app > .app-shell .widget h3 {
+  font-size: calc(18px + var(--ui-text-offset, 0px));
+  font-weight: 600;
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(.widget-heading, .custom-header) {
+  justify-content: flex-end;
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(.widget-heading, .custom-header, .worldseed-header)
+  h3,
+#app > .app-shell .workspace-widget-body .utility-widget > h3 {
+  display: none;
+}
+#app
+  > .app-shell
+  :is(
+    .utility-widget .timer-actions button,
+    .custom-widget .save-btn
+  ) {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  box-shadow: none;
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(input:not([type='range']), textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-color: transparent;
+  box-shadow: none;
+}
+#app
+  > .app-shell
+  .audio-visualizer
+  .seek-bar
+  :is(input, input:focus, input:focus-visible) {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Keep keyboard focus inside rounded controls and clipped widget panels. */
+#app
+  > .app-shell
+  :where(
+    button,
+    input:not([type='range']):not([type='checkbox']),
+    textarea,
+    summary,
+    .select-trigger
+  ):focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+#app
+  > .app-shell
+  :is(
+    textarea,
+    input:not([type='range']):not([type='checkbox'])
+  ):focus-visible {
+  border-color: transparent;
+}
+#app
+  > .app-shell
+  :is(
+    .widget-footnote,
+    .field-help,
+    .small-note,
+    .desktop-note,
+    .desktop-config-status,
+    .busy-hint,
+    .track-times
+  ) {
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+  line-height: 1.6;
+}
+#app > .app-shell :is(.primary-button, .secondary-button) {
+  min-height: 44px;
+  padding: 8px 24px;
+  border-radius: var(--m3-shape-full);
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  line-height: 1.43;
+  letter-spacing: .1px;
+  font-weight: 500;
+  box-shadow: none;
+}
+#app > .app-shell .secondary-button {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  border-color: transparent;
+}
+#app
+  > .app-shell
+  :is(
+    .field
+      > input:not([type='range']):not([type='checkbox']),
+    .field > textarea,
+    .input-with-button > input
+  ) {
+  min-height: 48px;
+  border-radius: calc(14px * var(--ui-corner-factor, 1));
+  padding: 12px 16px;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+#app > .app-shell .field {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  gap: 8px;
+}
+#app > .app-shell .field > span {
+  color: var(--text-soft);
+}
+#app > .app-shell .select-trigger {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+}
+#app > .app-shell .chat-widget .composer textarea:focus-visible,
+#app > .app-shell .yt-search input:focus-visible {
+  outline: none;
+}
+#app > .app-shell .select-search input:focus-visible {
+  outline: none;
+  border-color: var(--accent-dark);
+  box-shadow: inset 0 0 0 1px var(--accent-dark);
+}
+#app > .app-shell .select-popup {
+  border-radius: calc(18px * var(--ui-corner-factor, 1));
+  background: var(--m3-surface-container-high, var(--surface-floating));
+  border-color: color-mix(in srgb, var(--m3-outline, var(--border-strong)) 55%, transparent);
+  padding: 5px 6px;
+  box-shadow:
+    0 18px 42px rgba(var(--shadow), 0.36),
+    0 4px 14px rgba(var(--shadow), 0.2);
+}
+#app > .app-shell .select-option {
+  min-height: var(--option-height);
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .select-option.selected {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+#app > .app-shell :is(.modal, .library-dialog, .quick-actions) {
+  border: 0;
+  border-radius: calc(28px * var(--ui-corner-factor, 1));
+  background: var(--surface);
+  box-shadow: 0 16px 48px rgba(var(--shadow), 0.18);
+}
+#app > .app-shell .modal-header {
+  padding: 24px 28px 16px;
+  background: transparent;
+  border: 0;
+}
+#app > .app-shell .modal-header h2 {
+  font-size: calc(24px + var(--ui-text-offset, 0px));
+  line-height: 1.33;
+  font-weight: 400;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+#app > .app-shell .modal-body {
+  padding: 20px 28px 28px;
+}
+#app > .app-shell .modal-footer {
+  padding: 16px 28px 24px;
+  background: transparent;
+  border: 0;
+  gap: 12px;
+}
+#app > .app-shell .settings-navigation {
+  background: transparent;
+  padding: 0;
+  gap: 4px;
+}
+#app > .app-shell .settings-navigation button {
+  min-height: 40px;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+  padding: 8px 12px;
+}
+#app > .app-shell .settings-navigation strong {
+  font-weight: 500;
+  overflow-wrap: break-word;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .settings-body {
+  padding: 24px;
+}
+#app > .app-shell .settings-intro h3 {
+  font-size: calc(28px + var(--ui-text-offset, 0px));
+  font-weight: 500;
+}
+#app > .app-shell .settings-section {
+  padding: 20px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+}
+#app > .app-shell .settings-section h4 {
+  font-size: calc(16px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .settings-section.catalog-card {
+  padding: 16px 20px;
+}
+#app > .app-shell :is(.settings-intro p, .launcher-setting-row small) {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .launcher-setting-row strong {
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app
+  > .app-shell
+  :is(
+    .catalog-card,
+    .news-card,
+    .server-entry,
+    .instance-list-row,
+    .info-note
+  ) {
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  border-color: var(--border-soft);
+}
+#app > .app-shell .material-segments {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  gap: 4px;
+  border-radius: calc(28px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  border: 0;
+}
+#app > .app-shell .material-segments > button {
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .material-segments > button:is(.selected, .active) {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  box-shadow: none;
+}
+/* Connected single-choice buttons in the two catalogs. Long lists can scroll. */
+#app > .app-shell .material-segments.connected {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 0;
+  border-radius: var(--m3-shape-full);
+  background: transparent;
+  overflow-x: auto;
+}
+#app > .app-shell .material-segments.connected > button {
+  flex: 0 0 auto;
+  height: auto;
+  border: 1px solid var(--m3-outline);
+  border-inline-end-width: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+#app > .app-shell .material-segments.connected > button:first-child {
+  border-start-start-radius: var(--m3-shape-full);
+  border-end-start-radius: var(--m3-shape-full);
+}
+#app > .app-shell .material-segments.connected > button:last-child {
+  border-inline-end-width: 1px;
+  border-end-end-radius: var(--m3-shape-full);
+  border-start-end-radius: var(--m3-shape-full);
+}
+#app > .app-shell .material-segments.connected > button[aria-pressed='true'] {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+}
+#app > .app-shell .material-segments.connected > button:not([aria-pressed="true"]):hover {
+  background: color-mix(in srgb, var(--text) 8%, var(--m3-surface-container));
+}
+#app > .app-shell .theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#app > .app-shell .theme-options > button {
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  padding: 12px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .theme-options > button:is(.selected, .active) {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+#app > .app-shell .icon-button {
+  border-radius: 50%;
+  min-width: 36px;
+  min-height: 36px;
+}
+#app > .app-shell input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+#app > .app-shell :is(input[role='switch'], button[role='switch']) {
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 52px;
+  width: 52px;
+  min-width: 52px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--muted);
+  border-radius: calc(32px * var(--ui-corner-factor, 1));
+  background: var(--m3-surface-container-highest);
+  cursor: pointer;
+  vertical-align: middle;
+  box-shadow: none;
+}
+#app > .app-shell input[role='switch']::before,
+#app > .app-shell button[role='switch'] > span {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-50%);
+  box-shadow: none;
+  transition:
+    transform var(--motion-fast),
+    width var(--motion-fast),
+    height var(--motion-fast);
+}
+#app
+  > .app-shell
+  :is(
+    input[role='switch']:checked,
+    button[role='switch'][aria-checked='true']
+  ) {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+#app > .app-shell input[role='switch']:checked::before,
+#app > .app-shell button[role='switch'][aria-checked='true'] > span {
+  width: 24px;
+  height: 24px;
+  left: 2px;
+  transform: translate(20px, -50%);
+  background: var(--accent-contrast);
+}
+#app > .app-shell input[role='switch']:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#app > .app-shell :is(input, button)[role='switch']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+#app > .app-shell :is(.switch-row, .developer-toggle, .toggle-row) {
+  gap: 24px;
+  min-height: 56px;
+}
+#app > .app-shell :is(.switch-row, .developer-toggle) > span {
+  flex: 1;
+  min-width: 0;
+}
+#app > .app-shell .audio-visualizer {
+  padding: 0 20px 20px;
+}
+#app > .app-shell .now-playing-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#app > .app-shell .modal :is(p, label, dt, dd, small) {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  line-height: 1.6;
+}
+#app > .app-shell .modal h3 {
+  font-size: calc(20px + var(--ui-text-offset, 0px));
+  font-weight: 600;
+}
+#app > .app-shell .modal h4 {
+  font-size: calc(16px + var(--ui-text-offset, 0px));
+  font-weight: 600;
+}
+#app
+  > .app-shell
+  .modal
+  :is(
+    input:not([type='range']):not([type='checkbox']),
+    textarea
+  ) {
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .modal table {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .modal th {
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+  color: var(--text-soft);
+}
+#app > .app-shell .version-strip-card {
+  padding: 20px;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  border: 0;
+  box-shadow: none;
+}
+
+#app
+  > .app-shell
+  :is(
+    .desktop-search,
+    .quick-search,
+    .content-search,
+    .world-search,
+    .catalog-search,
+    .news-search,
+    .server-search,
+    .search-input-wrap,
+    .yt-search,
+    .console-search > label
+  ):has(> input:focus) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-color: transparent;
+  box-shadow: none;
+}
+#app
+  > .app-shell
+  :is(
+    .desktop-search,
+    .quick-search,
+    .content-search,
+    .world-search,
+    .catalog-search,
+    .news-search,
+    .server-search,
+    .search-input-wrap,
+    .yt-search,
+    .console-search > label
+  )
+  > :is(input, input:focus, input:focus-visible) {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#app > .app-shell :is(.catalog-search, .news-search) {
+  min-height: 48px;
+  padding-inline: 16px;
+  border-radius: calc(28px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+#app > .app-shell :is(.catalog-search input, .news-search input) {
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .widget-action {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  background: var(--surface-soft);
+  border: 0;
+  margin-top: 8px;
+}
+#app > .app-shell .alert-dialog {
+  border: 0;
+  border-radius: calc(28px * var(--ui-corner-factor, 1));
+  background: var(--surface);
+}
+#app > .app-shell .alert-heading {
+  padding: 24px 24px 0;
+}
+#app > .app-shell .alert-heading h2 {
+  font-size: calc(24px + var(--ui-text-offset, 0px));
+  font-weight: 500;
+}
+#app > .app-shell .alert-message {
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  margin: 16px 24px 24px;
+}
+#app > .app-shell .alert-actions {
+  border: 0;
+  background: transparent;
+  padding: 0 24px 24px;
+}
+#app > .app-shell .alert-actions button {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell :is(.account-methods) {
+  padding: 4px;
+  gap: 4px;
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+}
+#app > .app-shell :is(.account-methods) > button {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+}
+#app
+  > .app-shell
+  :is(.account-methods)
+  > button:is(.selected, .active, [aria-selected='true']) {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+#app > .app-shell :is(.appearance-card, .performance-copy, .instance-content) {
+  min-width: 0;
+}
+#app > .app-shell .appearance-card {
+  border: 0;
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  padding: 20px;
+  background: var(--surface-soft);
+}
+#app > .app-shell .source-tabs {
+  padding: 4px;
+  gap: 4px;
+  border: 0;
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+}
+#app > .app-shell .source-tabs button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .source-tabs button.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+#app > .app-shell .console-output {
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--page);
+}
+#app > .app-shell .console-button {
+  min-height: 40px;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  padding: 8px 16px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .project-card {
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+#app > .app-shell .top-servers-widget .server-entry {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+#app > .app-shell :is(.custom-textarea) {
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  padding: 16px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+  line-height: 1.7;
+}
+@media (max-width: 1060px) {
+  #app > .app-shell .workspace-toolbar-right {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 700px) {
+  #app > .app-shell {
+    --nav-width: 76px;
+    --nav-inset: 4px;
+    --workspace-edge-inset: 0px;
+  }
+}
+
+/* Quiet shared surfaces for all launcher panels. */
+#app > .app-shell .workspace-window-title {
+  font-size: calc(16px + var(--ui-text-offset, 0px));
+  line-height: 1.5;
+  font-weight: 500;
+  gap: 8px;
+}
+#app > .app-shell .workspace-grip-icon {
+  opacity: 0.35;
+}
+#app > .app-shell .workspace-close-btn {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  color: var(--muted);
+}
+#app > .app-shell .workspace-close-btn:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+#app > .app-shell .library-controls :is(button, .select-trigger) {
+  min-height: 34px;
+  height: 34px;
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .collection-content {
+  border: 0;
+}
+#app > .app-shell .selected-summary {
+  background: transparent;
+  padding: 4px 0 20px;
+}
+#app
+  > .app-shell
+  .modal
+  :is(.settings-intro, .profile-summary) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+#app > .app-shell .settings-sidebar {
+  background: var(--surface-soft);
+  border: 0;
+}
+@media (min-width: 681px) {
+  #app > .app-shell .settings-sidebar { padding: 24px 12px 12px; }
+  #app > .app-shell .settings-navigation button { gap: 8px; }
+}
+@media (max-width: 680px) {
+  #app > .app-shell .settings-modal .settings-footer { padding: 12px 16px; }
+  #app > .app-shell .settings-modal .settings-body { padding: 16px; }
+  #app > .app-shell .settings-footer-info { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+}
+#app > .app-shell .settings-intro h3 {
+  font-size: calc(24px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .modal h3 {
+  font-size: calc(18px + var(--ui-text-offset, 0px));
+  font-weight: 550;
+}
+#app > .app-shell .modal h4 {
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app
+  > .app-shell
+  .modal
+  :is(
+    .appearance-card,
+    .world-card,
+    .server-entry,
+    .news-card,
+    .catalog-card
+  ) {
+  box-shadow: none;
+  border-color: transparent;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell .modal .widget-catalog h3 {
+  font-size: calc(16px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .modal .widget-catalog p {
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .modal .widget-catalog .catalog-toggle {
+  min-height: 40px;
+}
+#app > .app-shell .widget-catalog .widget-catalog-card {
+  padding: 12px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell .widget-catalog .widget-catalog-card:hover {
+  background: var(--surface-soft);
+}
+#app > .app-shell .widget-catalog-toolbar {
+  margin: 0;
+  gap: 12px;
+}
+#app > .app-shell .widget-catalog .catalog-search {
+  height: 48px;
+  min-height: 48px;
+}
+#app > .app-shell .widget-catalog .catalog-search input {
+  height: auto;
+}
+#app > .app-shell .widget-catalog .catalog-delete-btn {
+  color: var(--muted);
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(.seed-card, .server-entry) {
+  border: 0;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  box-shadow: none;
+  background: var(--surface-soft);
+  padding: 14px;
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(.seed-card:hover, .server-entry:hover) {
+  transform: none;
+  box-shadow: none;
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(.utility-widget, .worldseed-widget, .top-servers-widget) {
+  padding: 12px 16px 14px;
+  gap: 8px;
+  background: transparent;
+}
+#app > .app-shell .utility-widget .timer-display {
+  display: grid;
+  place-items: center;
+  width: min(100%, 96px);
+  aspect-ratio: 1;
+  margin: 2px auto 4px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  font-size: clamp(20px, 7cqi, 26px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+#app > .app-shell .utility-widget .timer-status:empty {
+  display: none;
+}
+#app > .app-shell .utility-widget:not(.links-widget) label.field {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#app > .app-shell .utility-widget:not(.links-widget) label.field > input {
+  width: 84px;
+  min-height: 34px;
+  padding: 5px 10px;
+  text-align: center;
+}
+#app > .app-shell .utility-widget .timer-actions {
+  justify-content: center;
+  gap: 8px;
+}
+#app > .app-shell .utility-widget .timer-actions button {
+  min-height: 36px;
+}
+#app > .app-shell .utility-widget .widget-footnote {
+  color: var(--muted);
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell .audio-visualizer .track-title {
+  font-size: calc(16px + var(--ui-text-offset, 0px));
+  font-weight: 600;
+}
+#app > .app-shell .audio-visualizer .transport-btn {
+  min-height: 44px;
+  box-shadow: none;
+}
+#app > .app-shell .audio-visualizer .spectrum-stage {
+  background: var(--surface-soft);
+  border: 0;
+}
+#app
+  > .app-shell
+  .workspace-widget-body
+  :is(.image-widget, .custom-widget) {
+  background: transparent;
+  border: 0;
+}
+@media (max-width: 700px) {
+  #app > .app-shell .workspace-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #app > .app-shell .workspace-toolbar-left {
+    display: contents;
+  }
+  #app > .app-shell .desktop-search {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  #app > .app-shell .workspace-toolbar-right {
+    grid-column: 2;
+    flex-wrap: nowrap;
+    justify-self: end;
+  }
+  #app > .app-shell .toolbar-action {
+    padding-inline: 12px;
+  }
+}
+
+#app > .app-shell .advanced-widget .metrics > div {
+  border: 0;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  padding: 16px;
+  background: var(--surface-soft);
+}
+#app > .app-shell .advanced-widget .metrics dd {
+  font-size: calc(20px + var(--ui-text-offset, 0px));
+  font-weight: 500;
+}
+#app > .app-shell .advanced-widget .metrics dt {
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+  font-weight: 400;
+}
+#app > .app-shell .workspace-widget-body .resource-status {
+  border: 0;
+  background: transparent;
+}
+
+/* Compact workspace density activated by settings.compact */
+#app > .app-shell {
+  --density: normal;
+}
+#app > .app-shell.compact {
+  --density: compact;
+  --workspace-padding: 8px;
+  --nav-width: calc(76px + 4 * var(--ui-text-offset, 0px));
+  --nav-inset: 8px;
+  --workspace-edge-inset: 8px;
+}
+#app > .app-shell.compact .instance-desktop {
+  gap: 8px;
+}
+#app > .app-shell.compact .desktop-floors {
+  gap: 8px;
+}
+#app > .app-shell.compact .workspace-topbar {
+  min-height: 36px;
+  gap: 4px;
+}
+#app > .app-shell.compact .workspace-toolbar-right {
+  gap: 4px;
+}
+#app > .app-shell.compact .toolbar-action {
+  height: 36px;
+  padding-inline: 12px;
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .workspace-strip {
+  gap: 8px;
+}
+#app > .app-shell.compact .workspace-strip[data-layout='tiles'] {
+  grid-auto-rows: minmax(320px, 400px);
+}
+#app > .app-shell.compact .workspace-column {
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact .workspace-window-header {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .workspace-move-btn,
+#app > .app-shell.compact .workspace-close-btn {
+  width: 24px;
+  height: 24px;
+}
+#app > .app-shell.compact .library-controls :is(button, .select-trigger) {
+  min-height: 30px;
+  height: 30px;
+  padding-inline: 10px;
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .workspace-inspector-body {
+  padding: 0 12px 12px;
+}
+#app > .app-shell.compact .selected-summary {
+  padding: 12px;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact .selected-summary h2 {
+  font-size: calc(18px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .launch-action {
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: calc(14px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .detail-actions {
+  gap: 4px;
+}
+#app > .app-shell.compact .detail-actions button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .workspace-widget-body .widget {
+  padding: 0 12px 12px;
+}
+#app > .app-shell.compact .advanced-widget .metrics > div {
+  padding: 12px;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact :is(.primary-button, .secondary-button) {
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+}
+#app
+  > .app-shell.compact
+  :is(
+    .field
+      > input:not([type='range']):not([type='checkbox']),
+    .field > textarea,
+    .input-with-button > input
+  ) {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact .select-trigger {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact :is(.modal, .library-dialog, .quick-actions) {
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact .modal-header {
+  padding: 16px 20px 12px;
+}
+#app > .app-shell.compact .modal-header h2 {
+  font-size: calc(20px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .modal-body {
+  padding: 12px 20px 20px;
+}
+#app > .app-shell.compact .modal-footer {
+  padding: 12px 20px 16px;
+  gap: 8px;
+}
+#app > .app-shell.compact .settings-navigation {
+  padding: 0;
+}
+#app > .app-shell.compact .settings-navigation button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell.compact .settings-body {
+  padding: 16px;
+}
+#app > .app-shell.compact .settings-intro h3 {
+  font-size: calc(22px + var(--ui-text-offset, 0px));
+}
+#app > .app-shell.compact .settings-section {
+  padding: 12px 0;
+}
+@media (max-width: 700px) {
+  #app > .app-shell.compact {
+    --nav-width: 64px;
+    --nav-inset: 4px;
+    --workspace-edge-inset: 4px;
+  }
+}
+
+#app > .app-shell.nav-icons-only {
+  --nav-width: 52px;
+}
+
+/* Header profile icon and plain player nickname next to it */
+#app > .app-shell .header-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#app > .app-shell .header-account-name {
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+@media (max-width: 560px) {
+  #app > .app-shell .header-account-name {
+    max-width: 96px;
+  }
+}
+
+/* Unified Minimalist Material 3 surfaces for feature modals & sub-panels */
+#app > .app-shell .news-tabs {
+  border: 0;
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  padding: 4px;
+  gap: 4px;
+}
+#app > .app-shell .news-tabs > button {
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  min-height: 36px;
+  font-size: calc(13px + var(--ui-text-offset, 0px));
+  font-weight: 500;
+  color: var(--text-soft);
+}
+#app > .app-shell .news-tabs > button.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  border-color: transparent;
+}
+#app > .app-shell .news-modal .news-footer {
+  border-color: var(--border-soft);
+  background: transparent;
+}
+#app > .app-shell :is(
+  .version-chip,
+  .featured-card,
+  .news-card,
+  .news-status-card,
+  .news-empty
+) {
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+#app > .app-shell .news-card-media {
+  border-bottom: 0;
+}
+#app > .app-shell .news-badge {
+  border: 0;
+  background: var(--surface);
+}
+#app > .app-shell .news-modal .refresh-btn {
+  border: 0;
+  background: var(--surface-soft);
+}
+#app > .app-shell .news-modal :is(.primary, .secondary) {
+  border: 0;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  min-height: 40px;
+  padding: 8px 18px;
+  font-weight: 550;
+  box-shadow: none;
+}
+#app > .app-shell .news-modal .secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+/* Minecraft Tools Material 3 refinement */
+#app > .app-shell .minecraft-tools .tools-number-field > input {
+  border: 0;
+  border-radius: calc(14px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  padding: 10px 14px;
+}
+#app > .app-shell .minecraft-tools :is(
+  .tools-result,
+  .tools-resource-grid article,
+  .tools-chunk-result,
+  .tools-chunk-bounds dl > div,
+  .tools-note,
+  .tools-difference,
+  .tools-check
+) {
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+}
+#app > .app-shell .minecraft-tools .tools-resource-grid .tools-shulkers {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+#app > .app-shell .minecraft-tools .tools-chunk-map svg {
+  border: 0;
+  border-radius: calc(12px * var(--ui-corner-factor, 1));
+}
+
+/* Catalog Browser, Instance Content, Worlds, Activity, Passport, Console */
+#app > .app-shell :is(
+  .catalog-controls,
+  .browse-filters,
+  .catalog-pagination,
+  .catalog-empty,
+  .project-detail-heading,
+  .project-install,
+  .project-prose,
+  .content-selection,
+  .content-pagination,
+  .content-notice,
+  .content-update-progress,
+  .content-update-result,
+  .content-trash-panel,
+  .world-notice,
+  .backup-shelf,
+  .backup-empty,
+  .playtime-panel .summary-card,
+  .playtime-panel .milestone-card,
+  .playtime-panel .session-list li,
+  .playtime-panel .playtime-empty,
+  .adventure-passport .passport-cover,
+  .adventure-passport .world-card,
+  .adventure-passport .chapter-card,
+  .adventure-passport .mod-diff-group,
+  .adventure-passport .configuration-diff > div,
+  .adventure-passport .passport-notice,
+  .adventure-passport .empty-state,
+  .java-runtime-panel,
+  .java-provider-grid article,
+  .maintenance-card,
+  .restore-review,
+  .auto-tune-panel article,
+  .auto-tune-panel .gpu-adapters > div,
+  .auto-tune-panel .profile-summary strong,
+  .about-shortcuts button,
+  .about-preview-note,
+  .microsoft-login .signed-profile,
+  .microsoft-login .device-code
+) {
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+#app > .app-shell :is(
+  .content-trash-item,
+  .backup-card,
+  .java-provider-grid article,
+  .restore-review,
+  .microsoft-login .device-code
+) {
+  border: 0;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+  background: var(--surface);
+}
+#app > .app-shell :is(.content-search, .world-search, .console-search > label, .instance-search) {
+  border: 0;
+  border-radius: calc(24px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+  min-height: 44px;
+  padding-inline: 16px;
+}
+#app > .app-shell .content-toolbar .content-search {
+  background: var(--surface);
+}
+#app > .app-shell .game-console .console-output {
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+}
+#app > .app-shell .project-gallery button {
+  border: 0;
+  border-radius: calc(16px * var(--ui-corner-factor, 1));
+}
+#app > .app-shell .settings-account-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 0;
+  border-radius: calc(20px * var(--ui-corner-factor, 1));
+  background: var(--surface-soft);
+}
+#app > .app-shell .settings-account-summary > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+#app > .app-shell .ai-curator-trigger.active,
+#app > .app-shell .game-console .ai-console-btn.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  border-color: transparent;
+}
+#app > .app-shell .game-console .ai-console-btn.has-errors:not(.active) {
+  color: var(--accent-dark);
+}
+
+@container collection (max-width: 679px) {
+  #app > .app-shell .collection-content.has-selection {
+    grid-template-rows: minmax(96px, 1fr) minmax(160px, 1.3fr);
+  }
+  #app > .app-shell .collection-content .workspace-inspector-body {
+    padding: 12px var(--workspace-card-inset);
+    border-block-start: 1px solid var(--m3-outline-variant);
+  }
+  #app > .app-shell .collection-content .selected-summary {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 0;
+  }
+  #app > .app-shell .collection-content .selected-icon {
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+  }
+  #app > .app-shell .collection-content .selected-icon > :is(img, svg) {
+    max-width: 40px;
+    max-height: 40px;
+  }
+  #app > .app-shell .collection-content .selected-summary h2 {
+    font-size: calc(16px + var(--ui-text-offset));
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+  #app > .app-shell .collection-content .instance-state {
+    margin-top: 4px;
+  }
+  #app > .app-shell .collection-content .launch-action {
+    flex: none;
+    min-height: 40px;
+    margin-top: 8px;
+    padding: 8px 16px;
+    border-radius: var(--m3-shape-full);
+    font-size: calc(14px + var(--ui-text-offset));
+  }
+  #app > .app-shell .collection-content .detail-actions {
+    margin: 8px 0 16px;
+  }
+  #app > .app-shell .collection-content .detail-actions button {
+    min-height: 40px;
+  }
+}

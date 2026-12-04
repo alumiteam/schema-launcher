@@ -1,0 +1,46 @@
+# JavaScript dependencies and generated output
+node_modules/
+/frontend/dist/
+coverage/
+*.tsbuildinfo
+
+# Local release outputs and QA scratch files
+build/bin/
+build/material-preview/
+build/*.exe
+build/*.dll
+build/*.zip
+build/*.zip.sha256
+build/*-tmp/
+build/*-temp/
+build/qa/
+build/*-qa/
+build/icon-audit/
+build/windows/icon.ico
+build/darwin/iconfile.icns
+.DS_Store
+Thumbs.db
+*.log
+
+# Local launcher data and credentials
+schema.json
+schema-corrupt-*.json
+schema.before-*.json
+credentials.dat
+curseforge.key
+/dev-config/
+/minecraft/
+.env
+.env.*
+!.env.example
+.wrangler/
+.dev.vars*
+
+# Local build outputs and scratch leftovers
+/*.exe
+test_wiki.html
+/scratch/
+
+# Rust build artifacts
+src-tauri/target/
+src-tauri/gen/
