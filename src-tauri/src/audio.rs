@@ -1239,21 +1239,20 @@ mod tests {
     #[test]
     fn worker_stays_alive_while_active_and_exits_after_idle_timeout() {
         let (tx, rx) = mpsc::channel::<u32>();
-        let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let done_flag = std::sync::Arc::clone(&done);
-        let handle = std::thread::spawn(move || {
-            run_idle_worker(&rx, Duration::from_millis(80), |_| {});
-            done_flag.store(true, Ordering::SeqCst);
-        });
-
+        let (finished, result) = mpsc::channel();
         for i in 0..3 {
-            std::thread::sleep(Duration::from_millis(35));
             tx.send(i).unwrap();
-            assert!(!done.load(Ordering::SeqCst));
         }
-
-        std::thread::sleep(Duration::from_millis(160));
-        assert!(done.load(Ordering::SeqCst));
+        let handle = std::thread::spawn(move || {
+            let mut received = Vec::new();
+            run_idle_worker(&rx, Duration::from_millis(80), |i| {
+                received.push(i);
+                std::thread::sleep(Duration::from_millis(35));
+            });
+            finished.send(received).unwrap();
+        });
+        // Keep the sender open so only the idle timeout ends the worker.
+        assert_eq!(result.recv_timeout(Duration::from_secs(5)).unwrap(), vec![0, 1, 2]);
         handle.join().unwrap();
     }
 

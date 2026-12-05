@@ -526,7 +526,7 @@ mod tests {
 
     #[test]
     fn scans_only_crash_reports_in_session_window() {
-        let tmp = std::env::temp_dir().join(format!("schema-crash-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().canonicalize().unwrap().join(format!("schema-crash-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         let reports = tmp.join("crash-reports");
         fs::create_dir_all(&reports).unwrap();
