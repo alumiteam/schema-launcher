@@ -1239,7 +1239,7 @@ mod tests {
     #[test]
     fn worker_stays_alive_while_active_and_exits_after_idle_timeout() {
         let (tx, rx) = mpsc::channel::<u32>();
-        let done = std::sync::Arc::new(AtomicBool::new(false));
+        let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let done_flag = std::sync::Arc::clone(&done);
         let handle = std::thread::spawn(move || {
             run_idle_worker(&rx, Duration::from_millis(80), |_| {});
