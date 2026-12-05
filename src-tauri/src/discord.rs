@@ -3,7 +3,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::windows::named_pipe::NamedPipeClient;
+#[cfg(windows)]
+use tokio::net::windows::named_pipe::NamedPipeClient as DiscordStream;
+#[cfg(unix)]
+use tokio::net::UnixStream as DiscordStream;
 use tokio::sync::Mutex;
 use url::Url;
 
@@ -52,7 +55,7 @@ pub struct DiscordPresenceStatus {
 }
 
 pub struct DiscordClient {
-    pipe: NamedPipeClient,
+    pipe: DiscordStream,
     sequence: AtomicU64,
     app_id: String,
 }
@@ -158,7 +161,7 @@ fn validate_discord_presence(mut req: DiscordPresenceRequest) -> Result<DiscordP
     Ok(req)
 }
 
-async fn write_discord_frame(pipe: &mut NamedPipeClient, opcode: u32, payload: &[u8]) -> Result<(), std::io::Error> {
+async fn write_discord_frame(pipe: &mut DiscordStream, opcode: u32, payload: &[u8]) -> Result<(), std::io::Error> {
     if payload.len() > MAX_DISCORD_FRAME {
         return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "frame exceeds limit"));
     }
@@ -171,7 +174,7 @@ async fn write_discord_frame(pipe: &mut NamedPipeClient, opcode: u32, payload: &
     Ok(())
 }
 
-async fn read_discord_frame(pipe: &mut NamedPipeClient) -> Result<(u32, Vec<u8>), std::io::Error> {
+async fn read_discord_frame(pipe: &mut DiscordStream) -> Result<(u32, Vec<u8>), std::io::Error> {
     let mut header = [0u8; 8];
     pipe.read_exact(&mut header).await?;
     let opcode = u32::from_le_bytes([header[0], header[1], header[2], header[3]]);
@@ -184,7 +187,21 @@ async fn read_discord_frame(pipe: &mut NamedPipeClient) -> Result<(u32, Vec<u8>)
     Ok((opcode, payload))
 }
 
-async fn open_discord_pipe() -> Result<NamedPipeClient, std::io::Error> {
+#[cfg(unix)]
+async fn open_discord_pipe() -> Result<DiscordStream, std::io::Error> {
+    let runtime = std::env::var_os("XDG_RUNTIME_DIR").map(std::path::PathBuf::from);
+    for dir in runtime.into_iter().chain([std::env::temp_dir()]) {
+        for i in 0..10 {
+            if let Ok(stream) = DiscordStream::connect(dir.join(format!("discord-ipc-{i}"))).await {
+                return Ok(stream);
+            }
+        }
+    }
+    Err(std::io::Error::new(std::io::ErrorKind::NotFound, "no Discord socket found"))
+}
+
+#[cfg(windows)]
+async fn open_discord_pipe() -> Result<DiscordStream, std::io::Error> {
     for i in 0..10 {
         let pipe_name = format!(r"\\.\pipe\discord-ipc-{}", i);
         if let Ok(client) = tokio::net::windows::named_pipe::ClientOptions::new().open(&pipe_name) {

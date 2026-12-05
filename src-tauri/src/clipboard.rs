@@ -116,7 +116,7 @@ pub fn set_clipboard_text(text: &str) -> Result<(), String> {
     Err(coded_error(
         "clipboard.set",
         "clipboard helper unavailable",
-        last_error.as_deref(),
+        last_error.as_ref().map(|e| e as &dyn std::fmt::Display),
     ))
 }
 
