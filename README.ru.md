@@ -4,6 +4,10 @@
 
 # Schema Launcher
 
+[![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-b32630?logo=gnu&logoColor=white)](LICENSE)
+
+[Форкам нужен собственный Microsoft Client ID](CLIENT_ID_POLICE.md#русский)
+
 **Minecraft Java Edition и Horizon на Windows**<br>
 У каждой сборки свои моды, миры и настройки запуска.
 

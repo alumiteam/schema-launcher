@@ -4,6 +4,10 @@
 
 # Schema Launcher
 
+[![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-b32630?logo=gnu&logoColor=white)](LICENSE)
+
+[Forki muszą używać własnego identyfikatora klienta Microsoft](CLIENT_ID_POLICE.md#english)
+
 **Minecraft Java Edition i Horizon w Windows**<br>
 Każda instancja ma własne mody, światy i ustawienia uruchamiania.
 
