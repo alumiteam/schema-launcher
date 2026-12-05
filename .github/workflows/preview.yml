@@ -1,7 +1,7 @@
 name: Linux and macOS preview
 on:
   push:
-    branches: [codex/linux-macos]
+    branches: [linux-macos]
 permissions:
   contents: read
 jobs:
