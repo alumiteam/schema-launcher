@@ -1,0 +1,55 @@
+name: Linux and macOS preview
+on:
+  push:
+    branches: [codex/linux-macos]
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, platform: linux-x64, bundle: deb}
+          - {runner: macos-15-intel, platform: macos-x64, bundle: app}
+          - {runner: macos-15, platform: macos-arm64, bundle: app}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+      CARGO_PROFILE_RELEASE_PANIC: unwind
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev
+      - run: npm --prefix frontend ci
+      - name: Build native preview
+        run: frontend/node_modules/.bin/tauri build --bundles ${{ matrix.bundle }} -- --locked
+      - name: Package preview
+        run: |
+          mkdir preview
+          cp LICENSE preview/
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            app=(src-tauri/target/release/bundle/macos/*.app)
+            codesign --force --sign - "${app[0]}"
+            codesign --verify --strict "${app[0]}"
+            ditto -c -k --keepParent "${app[0]}" preview/Schema.zip
+          else
+            cp src-tauri/target/release/bundle/deb/*.deb preview/
+          fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Schema-preview-${{ matrix.platform }}
+          path: preview/
+          retention-days: 30
+      - run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=1
+      - run: npm --prefix frontend test
