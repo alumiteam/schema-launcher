@@ -212,6 +212,10 @@
         : ht('accountOffline', { name: account.username })
   );
 
+  // Microsoft sign-in already verifies Java Edition ownership in the native
+  // auth flow, so the license notice is only needed without a Microsoft account.
+  const showLicenseNotice = $derived(account?.type !== 'microsoft');
+
   function patchPrefs(patch: Partial<HorizonPreferences>) {
     onUpdatePreferences({
       ...normalizedPrefs,
@@ -599,22 +603,24 @@
 
   <main class="hz-stage" bind:this={stageEl}>
     <div class="hz-content">
-      <aside class="hz-license" aria-labelledby="horizon-license-heading">
-        <ShieldCheck size={18} />
-        <div>
-          <strong id="horizon-license-heading">{ht('licenseTitle')}</strong>
-          <p>{ht('licenseHint')}</p>
-        </div>
-        {#if onOpenAccounts && account?.type !== 'microsoft'}
-          <button type="button" class="hz-secondary-btn" onclick={onOpenAccounts}>
-            {t('accountsTitle')}
-          </button>
-        {:else if native}
-          <button type="button" class="hz-link-btn inline" onclick={() => openExternalURL(MINECRAFT_LICENSE_HELP)}>
-            {ht('licenseHelp')} <ExternalLink size={14} />
-          </button>
-        {/if}
-      </aside>
+      {#if showLicenseNotice}
+        <aside class="hz-license" aria-labelledby="horizon-license-heading">
+          <ShieldCheck size={18} />
+          <div>
+            <strong id="horizon-license-heading">{ht('licenseTitle')}</strong>
+            <p>{ht('licenseHint')}</p>
+          </div>
+          {#if onOpenAccounts && account?.type !== 'microsoft'}
+            <button type="button" class="hz-secondary-btn" onclick={onOpenAccounts}>
+              {t('accountsTitle')}
+            </button>
+          {:else if native}
+            <button type="button" class="hz-link-btn inline" onclick={() => openExternalURL(MINECRAFT_LICENSE_HELP)}>
+              {ht('licenseHelp')} <ExternalLink size={14} />
+            </button>
+          {/if}
+        </aside>
+      {/if}
       {#if activeView === 'play'}
         <section class="hz-play">
           <div class="hz-hero">
@@ -668,7 +674,7 @@
               type="button"
               class="hz-primary-btn"
               class:stop={runningProcess}
-              aria-describedby={runningProcess ? undefined : 'horizon-license-heading'}
+              aria-describedby={runningProcess || !showLicenseNotice ? undefined : 'horizon-license-heading'}
               disabled={!runningProcess &&
                 (statusLoading || isBusy || (!selectedBuild && (!native || !nightlyOrFirstRelease)))}
               onclick={() => void handlePrimaryAction()}
