@@ -1,6 +1,6 @@
 [package]
 name = "schema-launcher"
-version = "1.0.2"
+version = "1.0.3"
 description = "Schema Minecraft Launcher"
 license = "GPL-3.0-only"
 authors = ["Schema"]
