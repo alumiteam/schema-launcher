@@ -81,7 +81,7 @@ describe('home library', () => {
     render: () => `<div>Content ${id()}</div>`,
   }));
 
-  it('starts in the locked tile layout with a named arrangement toggle', () => {
+  it('starts in the locked column layout with a named arrangement toggle', () => {
     const { body } = render(InstanceDesktop, {
       props: { ...props, widgets, widgetContent, onwidgets() {} },
     });
@@ -90,7 +90,7 @@ describe('home library', () => {
       expect(body).toContain(`aria-label="Widget ${widget.id}"`);
       expect(body).toContain(`Content ${widget.id}`);
     }
-    expect(body).toContain('data-layout="tiles"');
+    expect(body).toContain('data-layout="flow"');
     expect(body).not.toContain('class="workspace-col-resizer');
     expect(body).not.toContain('aria-orientation="vertical"');
     expect(body).toContain('aria-label="Widgets"');
