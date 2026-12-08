@@ -67,8 +67,6 @@
 
   const HORIZON_WEBSITE = 'https://playhorizon.dev';
   const MINECRAFT_LICENSE_HELP = 'https://help.minecraft.net/hc/en-us/articles/6657208607501';
-  const HORIZON_GITHUB_API =
-    'https://api.github.com/repos/horizon-rust/horizon/releases?per_page=40';
   const HORIZON_DOWNLOAD_JOB = '__schema_horizon_client__';
 
   let {
@@ -286,64 +284,11 @@
   }
 
   async function loadReleases(refresh = false) {
-    if (releasesLoading) return;
+    if (!native || releasesLoading) return;
     releasesLoading = true;
     releasesError = false;
     try {
-      const desktop = native;
-      if (desktop) {
-        releases = await fetchDesktopReleases(() => desktop.FetchHorizonReleases(), refresh);
-      } else {
-        const res = await fetch(HORIZON_GITHUB_API);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const raw = (await res.json()) as Array<{
-          tag_name: string;
-          name?: string;
-          draft?: boolean;
-          published_at?: string;
-          html_url: string;
-          assets: Array<{
-            name: string;
-            size: number;
-            browser_download_url: string;
-          }>;
-        }>;
-        const parsed: HorizonReleaseInfo[] = [];
-        for (const rel of raw) {
-          if (rel.draft || rel.tag_name.startsWith('launcher@')) continue;
-          const asset =
-            rel.assets.find((a) => a.name === 'horizon-windows-x64.zip') ??
-            rel.assets.find(
-              (a) => a.name.endsWith('.zip') || a.name.endsWith('.tar.gz')
-            );
-          if (!asset) continue;
-          const title = (rel.name ?? rel.tag_name).trim();
-          const publishedAt = rel.published_at ?? '';
-          const nightly = rel.tag_name === 'nightly';
-          const shaPart = title.split('·')[1]?.trim() ?? '';
-          const commitSha = /^[0-9a-f]{6,16}$/i.test(shaPart) ? shaPart : '';
-          const datePart = formatHorizonDate(publishedAt);
-          const buildId =
-            nightly && commitSha && datePart
-              ? `nightly-${datePart}-${commitSha}`
-              : rel.tag_name.replace(/[^a-zA-Z0-9._-]/g, '_');
-          parsed.push({
-            buildId,
-            tag: rel.tag_name,
-            title,
-            nightly,
-            publishedAt,
-            commitSha,
-            htmlUrl: rel.html_url,
-            asset: {
-              name: asset.name,
-              size: asset.size,
-              downloadUrl: asset.browser_download_url,
-            },
-          });
-        }
-        releases = parsed;
-      }
+      releases = await fetchDesktopReleases(native.FetchHorizonReleases, refresh);
     } catch {
       releasesError = true;
     } finally {
@@ -1044,9 +989,13 @@
               </div>
             {/each}
 
-            {#if releases.length === 0 && !releasesLoading}
+            {#if !native}
+              <a class="hz-secondary-btn" href={HORIZON_WEBSITE + '/releases'} target="_blank" rel="noreferrer">
+                {ht('navVersions')} · Horizon
+              </a>
+            {:else if releases.length === 0 && !releasesLoading}
               <p class="hz-empty">
-                {releasesError ? ht('releasesEmpty') : ht('loading')}
+                {releasesError ? ht('releasesEmpty') : ht('noReleases')}
               </p>
             {:else}
               {#each releases as rel (rel.tag + ':' + rel.buildId)}

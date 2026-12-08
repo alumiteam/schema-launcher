@@ -47,10 +47,10 @@ export const skinTranslations = {
     'Aspecto actual',
   ],
   skinsDefault: [
-    'Default Steve',
-    'Стандартный Стив',
-    'Стандартний Стів',
-    'Steve predeterminado',
+    'Default skin',
+    'Стандартный скин',
+    'Стандартний скін',
+    'Aspecto predeterminado',
   ],
   skinsImport: ['Choose PNG', 'Выбрать PNG', 'Вибрати PNG', 'Elegir PNG'],
   skinsFileHelp: [

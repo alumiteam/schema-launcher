@@ -160,7 +160,7 @@ pub async fn read_limited_body(
     Ok(out)
 }
 
-pub async fn fetch_json_bytes_with_client(
+pub async fn fetch_metadata_bytes_with_client(
     client: &reqwest::Client,
     address: &str,
     limit: usize,
@@ -184,7 +184,7 @@ pub async fn fetch_json_bytes_with_client(
             None,
         ));
     }
-    let data = read_limited_body(response, limit)
+    read_limited_body(response, limit)
         .await
         .map_err(|err| match err {
             ReadLimitError::TooLarge => {
@@ -193,7 +193,18 @@ pub async fn fetch_json_bytes_with_client(
             ReadLimitError::Network(msg) => {
                 coded_error(net_code, "could not read metadata", Some(&msg))
             }
-        })?;
+        })
+}
+
+pub async fn fetch_json_bytes_with_client(
+    client: &reqwest::Client,
+    address: &str,
+    limit: usize,
+    net_code: &str,
+    http_code: &str,
+    meta_code: &str,
+) -> Result<Vec<u8>, String> {
+    let data = fetch_metadata_bytes_with_client(client, address, limit, net_code, http_code, meta_code).await?;
     if serde_json::from_slice::<serde::de::IgnoredAny>(&data).is_err() {
         return Err(coded_error(meta_code, "invalid JSON metadata", None));
     }

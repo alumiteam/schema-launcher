@@ -1098,7 +1098,7 @@ export const polishTranslations = {
   skinsPreview: 'Podgląd skina',
   skinsPreviewOnly: 'Tylko podgląd',
   skinsCurrent: 'Obecny skin',
-  skinsDefault: 'Domyślny Steve',
+  skinsDefault: 'Domyślny skin',
   skinsImport: 'Wybierz PNG',
   skinsFileHelp: 'PNG · 64 × 64 lub 64 × 32 · do 1 MB',
   skinsModel: 'Model ramion',

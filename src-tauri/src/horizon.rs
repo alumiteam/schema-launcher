@@ -9,7 +9,8 @@ use crate::error::coded_error;
 use crate::instance_content::{valid_instance_content_name, MAX_INSTANCE_CONTENT_BYTES};
 use crate::java::resolve_java_runtime;
 use crate::network::{
-    build_restricted_http_client, fetch_json_bytes_with_client, is_loopback_host, url_hostname,
+    build_restricted_http_client, fetch_json_bytes_with_client, fetch_metadata_bytes_with_client,
+    is_loopback_host, url_hostname,
     valid_download_url, NO_REDIRECT_HTTP_CLIENT,
 };
 use crate::paths::{
@@ -31,7 +32,7 @@ use tokio::process::Command;
 use tokio::sync::{oneshot, watch};
 
 pub const HORIZON_RELEASES_API: &str =
-    "https://api.github.com/repos/horizon-rust/horizon/releases?per_page=40";
+    "https://dl.playhorizon.dev/releases.json";
 pub const HORIZON_WEBSITE_URL: &str = "https://playhorizon.dev";
 pub const HORIZON_DOWNLOAD_JOB: &str = "__schema_horizon_client__";
 const HORIZON_MAX_API_BYTES: usize = 2 * 1024 * 1024;
@@ -233,15 +234,10 @@ pub fn validate_horizon_download_url(raw: &str) -> Result<(), String> {
             None,
         ));
     }
-    let allowed = host == "github.com"
-        || host == "api.github.com"
-        || host == "objects.githubusercontent.com"
-        || host == "release-assets.githubusercontent.com"
-        || host.ends_with(".githubusercontent.com");
-    if !allowed {
+    if host != "dl.playhorizon.dev" || parsed.port().is_some() {
         return Err(coded_error(
             "horizon.url",
-            "Horizon downloads are restricted to official GitHub releases",
+            "Horizon downloads are restricted to dl.playhorizon.dev",
             None,
         ));
     }
@@ -648,35 +644,29 @@ pub async fn get_horizon_status(
 }
 
 #[derive(Deserialize)]
-struct GitHubRelease {
+struct HorizonCatalogRelease {
     tag_name: String,
     name: Option<String>,
     draft: Option<bool>,
     published_at: Option<String>,
-    html_url: String,
-    assets: Vec<GitHubAsset>,
+    assets: Vec<HorizonCatalogAsset>,
 }
 
 #[derive(Deserialize)]
-struct GitHubAsset {
+struct HorizonCatalogAsset {
     name: String,
     size: i64,
     browser_download_url: String,
-    digest: Option<String>,
 }
 
-fn official_asset_digest(asset: &GitHubAsset) -> Option<&str> {
-    let url = reqwest::Url::parse(&asset.browser_download_url).ok()?;
-    if validate_horizon_download_url(url.as_str()).is_err()
-        || url.host_str() != Some("github.com")
-        || !url.path().starts_with("/horizon-rust/horizon/releases/download/")
-        || url.path_segments()?.next_back()? != asset.name
-        || asset.size <= 0
-    {
-        return None;
-    }
-    let digest = asset.digest.as_deref()?.strip_prefix("sha256:")?;
-    (digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit())).then_some(digest)
+fn release_checksum<'a>(sums: &'a str, filename: &str) -> Option<&'a str> {
+    sums.lines().find_map(|line| {
+        let (digest, name) = line.split_once(char::is_whitespace)?;
+        (name.trim_start().trim_start_matches('*') == filename
+            && digest.len() == 64
+            && digest.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then_some(digest)
+    })
 }
 
 #[tauri::command(rename_all = "camelCase")]
@@ -690,21 +680,47 @@ pub async fn fetch_horizon_releases() -> Result<Vec<HorizonReleaseInfo>, String>
         "horizon.releases.meta",
     )
     .await?;
-    let parsed: Vec<GitHubRelease> = serde_json::from_slice(&body)
-        .map_err(|e| coded_error("horizon.releases", "invalid GitHub release payload", Some(&e)))?;
+    let parsed: Vec<HorizonCatalogRelease> = serde_json::from_slice(&body)
+        .map_err(|e| coded_error("horizon.releases", "invalid Horizon release catalog", Some(&e)))?;
 
     let want_assets = horizon_platform_asset_candidates();
     let mut out = Vec::new();
+    let mut checksum_error = None;
     for rel in parsed {
-        if rel.draft.unwrap_or(false) || rel.tag_name.starts_with("launcher@") {
+        if rel.draft.unwrap_or(false) || valid_build_id(&rel.tag_name) != Ok(rel.tag_name.as_str()) {
             continue;
         }
-        let matched = want_assets.iter().find_map(|candidate| {
-            rel.assets.iter()
-                .filter(|a| a.name == *candidate)
-                .find_map(|asset| official_asset_digest(asset).map(|digest| (asset, digest)))
+        let base = format!("https://dl.playhorizon.dev/{}", rel.tag_name);
+        let matched = want_assets.iter().find_map(|name| {
+            rel.assets.iter().find(|asset| {
+                asset.name == *name && asset.size > 0
+                    && asset.browser_download_url == format!("{base}/{name}")
+            })
         });
-        let Some((asset, digest)) = matched else {
+        let Some(asset) = matched else {
+            continue;
+        };
+        let sums = match fetch_metadata_bytes_with_client(
+            &NO_REDIRECT_HTTP_CLIENT,
+            &format!("{base}/SHA256SUMS"),
+            64 * 1024,
+            "horizon.releases.net",
+            "horizon.releases.http",
+            "horizon.releases.meta",
+        )
+        .await
+        {
+            Ok(sums) => sums,
+            Err(error) => {
+                checksum_error = Some(error);
+                continue;
+            }
+        };
+        let Some(digest) = std::str::from_utf8(&sums)
+            .ok()
+            .and_then(|sums| release_checksum(sums, &asset.name))
+        else {
+            checksum_error = Some(coded_error("horizon.releases", "missing Horizon archive checksum", None));
             continue;
         };
 
@@ -731,7 +747,7 @@ pub async fn fetch_horizon_releases() -> Result<Vec<HorizonReleaseInfo>, String>
             nightly,
             published_at,
             commit_sha,
-            html_url: rel.html_url,
+            html_url: "https://playhorizon.dev/releases".to_string(),
             asset: HorizonReleaseAsset {
                 name: asset.name.clone(),
                 size: asset.size,
@@ -739,6 +755,11 @@ pub async fn fetch_horizon_releases() -> Result<Vec<HorizonReleaseInfo>, String>
                 sha256: digest.to_owned(),
             },
         });
+    }
+    if out.is_empty() {
+        if let Some(error) = checksum_error {
+            return Err(error);
+        }
     }
     Ok(out)
 }
@@ -1825,19 +1846,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn accepts_only_official_release_assets_with_sha256() {
-        let mut asset = GitHubAsset {
-            name: "horizon-windows-x64.zip".into(),
-            size: 2048,
-            browser_download_url: "https://github.com/horizon-rust/horizon/releases/download/nightly/horizon-windows-x64.zip".into(),
-            digest: Some(format!("sha256:{}", "ab".repeat(32))),
-        };
-        assert_eq!(official_asset_digest(&asset).unwrap(), "ab".repeat(32));
-        asset.digest = Some("sha256:invalid".into());
-        assert!(official_asset_digest(&asset).is_none());
-        asset.digest = Some(format!("sha256:{}", "ab".repeat(32)));
-        asset.browser_download_url = asset.browser_download_url.replace("/horizon-rust/", "/other/");
-        assert!(official_asset_digest(&asset).is_none());
+    fn reads_only_matching_sha256_from_release_checksums() {
+        let hash = "ab".repeat(32);
+        let sums = format!("invalid  client.zip\n{hash} *client.zip\n");
+        assert_eq!(release_checksum(&sums, "client.zip"), Some(hash.as_str()));
+        assert_eq!(release_checksum(&sums, "other.zip"), None);
     }
 
     #[test]
@@ -1880,7 +1893,7 @@ mod tests {
     #[test]
     fn validates_horizon_and_mojang_urls() {
         assert!(validate_horizon_download_url(
-            "https://github.com/horizon-rust/horizon/releases/download/nightly/horizon-windows-x64.zip"
+            "https://dl.playhorizon.dev/nightly/horizon-windows-x64.zip"
         )
         .is_ok());
         assert!(validate_horizon_download_url("https://evil.example.com/horizon.zip").is_err());

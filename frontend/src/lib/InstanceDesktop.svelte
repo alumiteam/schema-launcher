@@ -294,7 +294,8 @@
 
   const layoutText = (key: Parameters<typeof desktopLayoutText>[1]) =>
     desktopLayoutText(locale, key);
-  let layoutMode = $state<DesktopLayout>('tiles');
+  const defaultLayout: DesktopLayout = 'flow';
+  let layoutMode = $state<DesktopLayout>(defaultLayout);
   let savedColumnFloors = $state(desktopFloors(null));
   let floorCount = $state(1);
   let activeFloor = $state(0);
@@ -347,7 +348,7 @@
   let resizeStartWidth = 0;
 
   const isLayoutCustomized = $derived(
-    layoutMode !== 'tiles' ||
+    layoutMode !== defaultLayout ||
       floorCount !== 1 ||
       Object.values(columnFloors).some((floor) => floor !== 0) ||
       columnOrder.some(
@@ -580,7 +581,7 @@
     savedColumnFloors = desktopFloors(null);
     floorCount = 1;
     activeFloor = 0;
-    layoutMode = 'tiles';
+    layoutMode = defaultLayout;
     columnWidths = { ...DEFAULT_WIDTHS };
     overviewMode = false;
     saveLayoutPrefs();

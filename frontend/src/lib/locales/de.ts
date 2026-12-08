@@ -1116,7 +1116,7 @@ export const germanTranslations = {
   skinsPreview: 'Skin-Vorschau',
   skinsPreviewOnly: 'Nur Vorschau',
   skinsCurrent: 'Aktueller Skin',
-  skinsDefault: 'Standard-Steve',
+  skinsDefault: 'Standardskin',
   skinsImport: 'PNG auswählen',
   skinsFileHelp: 'PNG · 64 × 64 oder 64 × 32 · bis 1 MB',
   skinsModel: 'Armmodell',
