@@ -590,6 +590,17 @@
     max-width: 100%;
     overflow-wrap: anywhere;
   }
+  /* Keep each card title inside its card instead of straddling the top edge. */
+  fieldset > legend {
+    float: left;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0 0 4px;
+  }
+  fieldset > legend + * {
+    clear: both;
+  }
   legend :global(svg),
   button :global(svg),
   .upload-button :global(svg) {
@@ -608,6 +619,7 @@
     display: grid;
     gap: 7px;
     min-width: 0;
+    margin-top: 16px;
     font-size: 12px;
     color: var(--muted);
   }
@@ -837,6 +849,7 @@
   }
   .url-row .field {
     flex: 1 1 200px;
+    margin: 0;
   }
   .url-row button {
     min-height: 35px;

@@ -144,16 +144,22 @@ describe('snow field', () => {
       expect(field.y[i]).toBeLessThanOrEqual(600);
     }
     let seconds = 0;
+    let maxOverflow = -Infinity;
+    let minX = Infinity;
+    let maxX = -Infinity;
     for (let step = 0; step < 4000; step++) {
       seconds += 1 / 60;
       stepSnowField(field, 1 / 60, seconds, random);
       for (let i = 0; i < field.count; i++) {
-        expect(field.y[i]).toBeLessThanOrEqual(600 + field.radius[i] + 1);
+        maxOverflow = Math.max(maxOverflow, field.y[i] - (600 + field.radius[i]));
         const x = snowFlakeX(field, i, seconds);
-        expect(x).toBeGreaterThanOrEqual(-12);
-        expect(x).toBeLessThan(1012);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
       }
     }
+    expect(maxOverflow).toBeLessThanOrEqual(1);
+    expect(minX).toBeGreaterThanOrEqual(-12);
+    expect(maxX).toBeLessThan(1012);
   });
 
   it('recycles a flake above the screen once it has fallen out of view', () => {
