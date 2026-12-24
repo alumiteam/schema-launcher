@@ -251,14 +251,18 @@ fn parse_conflict_version(value: &str) -> Option<ConflictSemver> {
     let without_build = value.split('+').next().unwrap_or("");
     let (core, pre) = match without_build.split_once('-') {
         Some((c, p)) => {
-            if p.is_empty()
-                || !p
-                    .chars()
-                    .all(|ch| ch.is_alphanumeric() || ch == '.' || ch == '-')
+            if p.is_empty() {
+                // Fabric writes `<1.21.5-` to mean "below every 1.21.5 pre-release".
+                // A numeric `0` pre-release sorts under all real pre-release names.
+                (c, "0".to_string())
+            } else if !p
+                .chars()
+                .all(|ch| ch.is_alphanumeric() || ch == '.' || ch == '-')
             {
                 return None;
+            } else {
+                (c, p.to_string())
             }
-            (c, p.to_string())
         }
         None => (without_build, String::new()),
     };
@@ -1735,6 +1739,18 @@ impl ConflictScan {
                 known = false;
             }
         }
+        // A mod that is not installed cannot break anything, and a missing optional
+        // or recommended mod never stops the game. Jars that could not be read are
+        // already reported on their own, so they must not turn every such entry
+        // (for example `breaks: optifabric`) into a "could not verify" warning.
+        if !present
+            && matches!(
+                dep.kind.as_str(),
+                "breaks" | "conflicts" | "suggests" | "recommends" | "optional"
+            )
+        {
+            known = true;
+        }
         if self.report.edges.len() >= MAX_CONFLICT_EDGES {
             self.issue(
                 "warning",
@@ -2022,7 +2038,13 @@ fn conflict_context_from_record(record: &InstallRecord) -> ConflictContext {
         mc_version: record.instance.version.clone(),
         loader: normalize_loader(&record.instance.loader),
         loader_version: record.instance.loader_version.clone(),
-        java_major: 0,
+        // The install record stores the Java major version the game is launched
+        // with. Without it every `java` requirement is reported as unverifiable.
+        java_major: if (8..100).contains(&record.instance.java_major) {
+            record.instance.java_major
+        } else {
+            0
+        },
     }
 }
 
@@ -2526,6 +2548,120 @@ mod tests {
         .unwrap();
         assert!(conflict.blocking);
         assert!(conflict.issues.iter().any(|i| i.code == "incompatibleMods" && i.severity == "error"));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    fn fabric_ctx(mc: &str, java_major: i32) -> ConflictContext {
+        ConflictContext {
+            mc_version: mc.to_string(),
+            loader: "fabric".to_string(),
+            loader_version: "0.18.4".to_string(),
+            java_major,
+        }
+    }
+
+    #[test]
+    fn java_requirements_are_checked_against_the_launch_java() {
+        let inst = temp_test_dir("java-requirement");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"needs_java","version":"1.0.0","depends":{"java":">=25"}}"#,
+        )]);
+        fs::write(mods.join("needs-java.jar"), jar).unwrap();
+
+        let ok = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25))
+            .unwrap();
+        assert!(ok.issues.is_empty(), "unexpected issues: {:?}", ok.issues);
+        assert!(ok.complete);
+
+        let too_old =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 21)).unwrap();
+        assert!(too_old.blocking);
+        assert!(too_old.issues.iter().any(|i| i.code == "dependencyVersion"));
+
+        // Without a known Java version nothing can be proven, so it only warns.
+        let unknown =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 0)).unwrap();
+        assert!(!unknown.blocking);
+        assert!(unknown.issues.iter().any(|i| i.code == "unsupportedConstraint"));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn absent_incompatible_mods_do_not_warn_when_another_jar_is_unreadable() {
+        let inst = temp_test_dir("absent-breaks");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"cape_provider","version":"6.0.0","breaks":{"optifabric":"*"},"conflicts":{"capes":"*"},"suggests":{"modmenu":"*"}}"#,
+        )]);
+        let library = make_zip_bytes(&[("com/example/Library.class", b"not a mod")]);
+        fs::write(mods.join("cape-provider.jar"), jar).unwrap();
+        fs::write(mods.join("plain-library.jar"), library).unwrap();
+
+        let report =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25)).unwrap();
+        assert!(!report.blocking);
+        assert!(
+            !report.issues.iter().any(|i| i.code == "unsupportedConstraint"),
+            "unexpected issues: {:?}",
+            report.issues
+        );
+        // The jar without metadata is still reported, once, on its own.
+        assert!(report
+            .issues
+            .iter()
+            .any(|i| i.code == "unreadableMetadata" && i.files == ["plain-library.jar"]));
+        assert!(report.edges.iter().filter(|e| e.kind == "breaks" || e.kind == "conflicts").all(|e| !e.unknown));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn missing_required_mod_stays_unproven_while_a_jar_is_unreadable() {
+        let inst = temp_test_dir("required-unproven");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"needs_lib","version":"1.0.0","depends":{"some_library":"*"}}"#,
+        )]);
+        let library = make_zip_bytes(&[("com/example/Library.class", b"not a mod")]);
+        fs::write(mods.join("needs-lib.jar"), jar).unwrap();
+        fs::write(mods.join("plain-library.jar"), library).unwrap();
+
+        let report =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25)).unwrap();
+        assert!(!report.blocking, "a possibly hidden provider must not block launch");
+        assert!(report.issues.iter().any(|i| i.code == "unsupportedConstraint"));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn trailing_hyphen_upper_bounds_are_understood() {
+        let inst = temp_test_dir("trailing-hyphen");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"pinned","version":"1.0.0","depends":{"minecraft":">=26.3 <26.4-"}}"#,
+        )]);
+        fs::write(mods.join("pinned.jar"), jar).unwrap();
+
+        let inside =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25)).unwrap();
+        assert!(inside.issues.is_empty(), "unexpected issues: {:?}", inside.issues);
+
+        let outside =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.4", 25)).unwrap();
+        assert!(outside.blocking);
+        assert!(outside.issues.iter().any(|i| i.code == "dependencyVersion"));
 
         let _ = fs::remove_dir_all(&inst);
     }

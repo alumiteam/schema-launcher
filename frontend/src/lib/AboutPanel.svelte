@@ -177,15 +177,15 @@
   .about-capability {
     display: grid;
     grid-template-columns: minmax(132px, 1fr) 2fr;
-    align-items: baseline;
+    align-items: start;
     gap: 8px 16px;
     padding: 16px 0;
     border-bottom: 1px solid var(--border-soft);
   }
-  .about-card-heading { display: flex; align-items: center; gap: 12px; }
+  .about-card-heading { display: flex; align-items: center; gap: 12px; min-height: 24px; }
   .about-card-heading > span { display: flex; color: var(--accent-dark); }
   .about-card-heading h4 { margin: 0; font-size: 14px; font-weight: 500; }
-  .about-capability ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
+  .about-capability ul { display: flex; flex-wrap: wrap; align-content: center; gap: 4px 0; min-height: 24px; margin: 0; padding: 0; list-style: none; }
   .about-capability li { font-size: 14px; line-height: 1.5; color: var(--text-soft); }
   .about-capability li:not(:last-child)::after { content: '·'; padding-inline: 6px; color: var(--muted); }
   .about-shortcuts,

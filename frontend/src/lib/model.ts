@@ -162,6 +162,8 @@ export interface Settings {
   glassEnabled: boolean;
   glassBlur: number;
   glassOpacity: number;
+  /** Falling snow is only drawn during the winter-holiday window (see snow.ts). */
+  snowEnabled: boolean;
 }
 
 export interface LauncherState {
@@ -238,6 +240,7 @@ export function createDefaultState(): LauncherState {
       glassEnabled: false,
       glassBlur: 20,
       glassOpacity: 0.85,
+      snowEnabled: true,
     },
     widgets: [],
     servers: [],
@@ -452,6 +455,8 @@ function readSettings(value: unknown, defaults: Settings): Settings {
   }
   if (typeof value.glassEnabled === 'boolean')
     settings.glassEnabled = value.glassEnabled;
+  if (typeof value.snowEnabled === 'boolean')
+    settings.snowEnabled = value.snowEnabled;
   if (typeof value.glassBlur === 'number' && Number.isFinite(value.glassBlur)) {
     settings.glassBlur = Math.min(60, Math.max(0, value.glassBlur));
   }

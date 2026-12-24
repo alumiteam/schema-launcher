@@ -92,6 +92,8 @@
     type WelcomeAccountMode,
   } from './lib/welcome-account';
   import GradientBackdrop from './lib/GradientBackdrop.svelte';
+  import SnowOverlay from './lib/SnowOverlay.svelte';
+  import { snowSeason } from './lib/snow-season.svelte';
   import AlertDialog from './lib/AlertDialog.svelte';
   import { getQuickActionShortcut } from './lib/quick-actions';
   import {
@@ -182,6 +184,8 @@
 
   const native = getNativeApp();
   const updates = launcherUpdates(native);
+  const snow = snowSeason();
+  $effect(() => snow.start());
   // Persistence selects and parses the authoritative desktop/preview source.
   // Do not parse browser storage a second time while that load is in progress.
   let launcher = $state(createDefaultState());
@@ -2901,6 +2905,13 @@
             !(modal === 'settings' && settingsTab === 'personalization'))}
         performanceMode={visualSettings.performanceMode}
       />
+      {#if snow.active && visualSettings.snowEnabled && !(visualSettings.developerMode && visualSettings.developer.disableAnimations)}
+        <SnowOverlay
+          dark={shellTheme === 'dark'}
+          paused={launcherInBackground || running || horizonRunning}
+          performanceMode={visualSettings.performanceMode}
+        />
+      {/if}
     {/if}
     {#if configReady && visualSettings.developerMode && visualSettings.developer.performanceOverlay}
       {#await import('./lib/DeveloperPerformance.svelte') then { default: DeveloperPerformance }}
@@ -3778,6 +3789,7 @@
                         <AppearanceEditor
                           bind:settings={settingsDraft}
                           {t}
+                          snowSeason={snow.active}
                         />
                       {/snippet}
                     </DeferredPanel>

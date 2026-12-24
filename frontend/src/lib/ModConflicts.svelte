@@ -246,7 +246,7 @@
     display: grid;
     gap: 9px;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12px;
   }
   .mod-conflicts.blocked {
     border-color: var(--danger, #c45959);
@@ -316,11 +316,18 @@
   }
   .conflict-issues {
     margin: 0;
-    padding-left: 19px;
+    padding: 2px 8px 2px 19px;
     display: grid;
     gap: 8px;
-    max-height: 220px;
+    max-height: min(240px, 40vh);
     overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .conflict-issues:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 6px;
   }
   .conflict-issues li span {
     display: block;
