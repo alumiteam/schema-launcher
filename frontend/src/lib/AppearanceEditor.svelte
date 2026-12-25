@@ -10,6 +10,7 @@
   import type { Settings } from './model';
   import type { PerformanceMode } from './performance';
   import type { createTranslator } from './i18n';
+  import { snowCopy } from './snow';
   import {
     DEFAULT_ACCENT,
     LAUNCHER_FONTS,
@@ -20,10 +21,14 @@
   let {
     settings = $bindable<Settings>(),
     t,
+    snowSeason = false,
   }: {
     settings: Settings;
     t: ReturnType<typeof createTranslator>;
+    /** The snow switch is only offered while the winter-holiday window is open. */
+    snowSeason?: boolean;
   } = $props();
+  const snowText = $derived(snowCopy[settings.locale] ?? snowCopy.en);
   const windowStyleGroup = $props.id();
 
   const presets = [
@@ -102,6 +107,7 @@
       glassEnabled: false,
       glassBlur: 20,
       glassOpacity: 0.85,
+      snowEnabled: true,
       compact: false,
       interfaceAppearance: normalizeInterfaceAppearance(null),
       performanceMode: 'balanced',
@@ -301,6 +307,28 @@
       </div>
     {/if}
   </div>
+
+  {#if snowSeason}
+    <div class="appearance-card effects-card">
+      <div class="toggle-row">
+        <div>
+          <strong>{snowText.title}</strong>
+          <p id="snow-effect-help">{snowText.help}</p>
+        </div>
+        <button
+          type="button"
+          class="switch"
+          class:on={settings.snowEnabled}
+          role="switch"
+          aria-checked={settings.snowEnabled}
+          aria-label={snowText.title}
+          aria-describedby="snow-effect-help"
+          onclick={() => (settings.snowEnabled = !settings.snowEnabled)}
+          ><span></span></button
+        >
+      </div>
+    </div>
+  {/if}
 
   <fieldset class="appearance-group appearance-card layout-appearance">
     <legend>{t('interfaceLayout')}</legend>
@@ -553,6 +581,12 @@
   .toggle-row > .switch {
     flex-shrink: 0;
     margin-top: 2px;
+  }
+  .appearance-editor .toggle-row:has(> strong) {
+    align-items: center;
+  }
+  .toggle-row:has(> strong) > .switch {
+    margin-top: 0;
   }
   .window-style-picker {
     min-width: 0;

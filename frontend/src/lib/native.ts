@@ -256,6 +256,8 @@ export interface InstalledLaunchRequest {
   memoryMB: number;
   gameArgs?: string[];
   javaArgs?: string[];
+  /** Set only after the player confirmed launching despite blocking mod conflicts. */
+  ignoreModConflicts?: boolean;
 }
 
 export interface DeveloperRequest {
@@ -324,6 +326,7 @@ export interface LaunchRequest {
   classPath: string[];
   args: string[];
   javaArgs: string[];
+  ignoreModConflicts?: boolean;
 }
 
 export interface LaunchResult {

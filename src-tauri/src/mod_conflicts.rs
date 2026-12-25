@@ -174,7 +174,50 @@ struct ConflictScan {
     embedded_budget: usize,
     identity_incomplete: bool,
     issue_keys: HashSet<String>,
+    /// Mods whose overrides could not be understood; their requirements stay unproven.
     overridden_mods: HashSet<String>,
+    /// Parsed `config/fabric_loader_dependencies.json` rules, applied the way the loader does.
+    dependency_overrides: HashMap<String, Vec<DependencyOverride>>,
+}
+
+#[derive(Debug, Clone)]
+struct DependencyOverride {
+    remove: bool,
+    kind: String,
+    dep_id: String,
+    version: Value,
+}
+
+/// Reads one mod's block from `fabric_loader_dependencies.json`, for example
+/// `{"+depends": {"minecraft": ">=26.3"}, "-breaks": {"sodium": ""}}`.
+/// Returns `None` when the block uses anything this detector does not understand.
+fn parse_dependency_overrides(block: &Value) -> Option<Vec<DependencyOverride>> {
+    let block = block.as_object()?;
+    let mut rules = Vec::new();
+    for (key, entries) in block {
+        let (remove, kind) = if let Some(kind) = key.strip_prefix('+') {
+            (false, kind)
+        } else if let Some(kind) = key.strip_prefix('-') {
+            (true, kind)
+        } else {
+            return None;
+        };
+        if !matches!(kind, "depends" | "recommends" | "suggests" | "conflicts" | "breaks") {
+            return None;
+        }
+        for (dep_id, value) in entries.as_object()? {
+            if !valid_mod_id(dep_id) || rules.len() >= 2048 {
+                return None;
+            }
+            rules.push(DependencyOverride {
+                remove,
+                kind: kind.to_string(),
+                dep_id: dep_id.clone(),
+                version: value.clone(),
+            });
+        }
+    }
+    Some(rules)
 }
 
 fn normalize_loader(loader: &str) -> String {
@@ -251,14 +294,18 @@ fn parse_conflict_version(value: &str) -> Option<ConflictSemver> {
     let without_build = value.split('+').next().unwrap_or("");
     let (core, pre) = match without_build.split_once('-') {
         Some((c, p)) => {
-            if p.is_empty()
-                || !p
-                    .chars()
-                    .all(|ch| ch.is_alphanumeric() || ch == '.' || ch == '-')
+            if p.is_empty() {
+                // Fabric writes `<1.21.5-` to mean "below every 1.21.5 pre-release".
+                // A numeric `0` pre-release sorts under all real pre-release names.
+                (c, "0".to_string())
+            } else if !p
+                .chars()
+                .all(|ch| ch.is_alphanumeric() || ch == '.' || ch == '-')
             {
                 return None;
+            } else {
+                (c, p.to_string())
             }
-            (c, p.to_string())
         }
         None => (without_build, String::new()),
     };
@@ -1259,6 +1306,7 @@ impl ConflictScan {
             identity_incomplete: false,
             issue_keys: HashSet::new(),
             overridden_mods: HashSet::new(),
+            dependency_overrides: HashMap::new(),
         }
     }
 
@@ -1598,8 +1646,15 @@ impl ConflictScan {
         if let Some(data) = ok_data {
             if let Ok(val) = serde_json::from_slice::<Value>(strip_utf8_bom(&data)) {
                 if let Some(overrides) = val.get("overrides").and_then(|v| v.as_object()) {
-                    for mod_id in overrides.keys() {
-                        self.overridden_mods.insert(mod_id.clone());
+                    for (mod_id, block) in overrides {
+                        match parse_dependency_overrides(block) {
+                            Some(rules) => {
+                                self.dependency_overrides.insert(mod_id.clone(), rules);
+                            }
+                            None => {
+                                self.overridden_mods.insert(mod_id.clone());
+                            }
+                        }
                     }
                     return;
                 }
@@ -1734,6 +1789,18 @@ impl ConflictScan {
             if !unless_known || (unless_matched && !unless_direct) {
                 known = false;
             }
+        }
+        // A mod that is not installed cannot break anything, and a missing optional
+        // or recommended mod never stops the game. Jars that could not be read are
+        // already reported on their own, so they must not turn every such entry
+        // (for example `breaks: optifabric`) into a "could not verify" warning.
+        if !present
+            && matches!(
+                dep.kind.as_str(),
+                "breaks" | "conflicts" | "suggests" | "recommends" | "optional"
+            )
+        {
+            known = true;
         }
         if self.report.edges.len() >= MAX_CONFLICT_EDGES {
             self.issue(
@@ -1881,7 +1948,24 @@ impl ConflictScan {
             if m.builtin {
                 continue;
             }
-            for dep in &m.dependencies {
+            let mut dependencies = m.dependencies.clone();
+            if let Some(rules) = self.dependency_overrides.get(&m.id) {
+                for rule in rules {
+                    dependencies.retain(|d| !(d.kind == rule.kind && d.id == rule.dep_id));
+                    if !rule.remove {
+                        dependencies.push(RawDependency {
+                            id: rule.dep_id.clone(),
+                            kind: rule.kind.clone(),
+                            style: ConstraintStyle::Fabric,
+                            constraint: constraint_text(&rule.version),
+                            version: rule.version.clone(),
+                            unless: None,
+                            unsupported: false,
+                        });
+                    }
+                }
+            }
+            for dep in &dependencies {
                 let mut eff_dep = dep.clone();
                 if self.overridden_mods.contains(&m.id) {
                     eff_dep.unsupported = true;
@@ -2022,7 +2106,13 @@ fn conflict_context_from_record(record: &InstallRecord) -> ConflictContext {
         mc_version: record.instance.version.clone(),
         loader: normalize_loader(&record.instance.loader),
         loader_version: record.instance.loader_version.clone(),
-        java_major: 0,
+        // The install record stores the Java major version the game is launched
+        // with. Without it every `java` requirement is reported as unverifiable.
+        java_major: if (8..100).contains(&record.instance.java_major) {
+            record.instance.java_major
+        } else {
+            0
+        },
     }
 }
 
@@ -2526,6 +2616,224 @@ mod tests {
         .unwrap();
         assert!(conflict.blocking);
         assert!(conflict.issues.iter().any(|i| i.code == "incompatibleMods" && i.severity == "error"));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    fn fabric_ctx(mc: &str, java_major: i32) -> ConflictContext {
+        ConflictContext {
+            mc_version: mc.to_string(),
+            loader: "fabric".to_string(),
+            loader_version: "0.18.4".to_string(),
+            java_major,
+        }
+    }
+
+    #[test]
+    fn java_requirements_are_checked_against_the_launch_java() {
+        let inst = temp_test_dir("java-requirement");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"needs_java","version":"1.0.0","depends":{"java":">=25"}}"#,
+        )]);
+        fs::write(mods.join("needs-java.jar"), jar).unwrap();
+
+        let ok = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25))
+            .unwrap();
+        assert!(ok.issues.is_empty(), "unexpected issues: {:?}", ok.issues);
+        assert!(ok.complete);
+
+        let too_old =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 21)).unwrap();
+        assert!(too_old.blocking);
+        assert!(too_old.issues.iter().any(|i| i.code == "dependencyVersion"));
+
+        // Without a known Java version nothing can be proven, so it only warns.
+        let unknown =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 0)).unwrap();
+        assert!(!unknown.blocking);
+        assert!(unknown.issues.iter().any(|i| i.code == "unsupportedConstraint"));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    fn polytone_like_pack(tag: &str, overrides: Option<&str>) -> (PathBuf, PathBuf) {
+        let inst = temp_test_dir(tag);
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        fs::write(
+            mods.join("polytone.jar"),
+            make_zip_bytes(&[(
+                "fabric.mod.json",
+                br#"{"id":"polytone","version":"6.9.1","depends":{"minecraft":">=26.3 <26.3.1","fabricloader":">=0.19.3","sodium":"<0.9"},"recommends":{"nautilus_studio":">=26.3-1.14.1"}}"#,
+            )]),
+        )
+        .unwrap();
+        fs::write(
+            mods.join("sodium.jar"),
+            make_zip_bytes(&[("fabric.mod.json", br#"{"id":"sodium","version":"0.9.3+mc26.3"}"#)]),
+        )
+        .unwrap();
+        if let Some(text) = overrides {
+            fs::create_dir_all(inst.join("config")).unwrap();
+            fs::write(inst.join("config/fabric_loader_dependencies.json"), text).unwrap();
+        }
+        (inst, mods)
+    }
+
+    #[test]
+    fn loader_dependency_overrides_are_applied_instead_of_left_unproven() {
+        // The pack replaces polytone's requirements, exactly as the loader would.
+        let (inst, mods) = polytone_like_pack(
+            "overrides-applied",
+            Some(
+                r#"{"version":1,"overrides":{"polytone":{
+                    "+depends":{"minecraft":">=26.3","fabricloader":">=0.18.0"},
+                    "-depends":{"sodium":""}
+                }}}"#,
+            ),
+        );
+        let mut ctx = fabric_ctx("26.3.1", 25);
+        ctx.loader_version = "0.19.3".to_string();
+        let report = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, ctx).unwrap();
+        assert!(!report.blocking, "unexpected issues: {:?}", report.issues);
+        assert!(
+            !report.issues.iter().any(|i| i.code == "unsupportedConstraint"),
+            "unexpected issues: {:?}",
+            report.issues
+        );
+        assert!(report.complete);
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn without_overrides_the_same_pack_is_a_proven_conflict() {
+        // Same mods, no override file: polytone really does not accept this sodium or Minecraft.
+        let (inst, mods) = polytone_like_pack("overrides-absent", None);
+        let mut ctx = fabric_ctx("26.3.1", 25);
+        ctx.loader_version = "0.19.3".to_string();
+        let report = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, ctx).unwrap();
+        assert!(report.blocking);
+        assert!(report
+            .issues
+            .iter()
+            .any(|i| i.code == "dependencyVersion" && i.dependency.as_deref() == Some("minecraft")));
+        assert!(report
+            .issues
+            .iter()
+            .any(|i| i.code == "dependencyVersion" && i.dependency.as_deref() == Some("sodium")));
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn overrides_can_still_leave_a_real_violation() {
+        // The override fixes Minecraft but not the sodium bound, which stays a proven error.
+        let (inst, mods) = polytone_like_pack(
+            "overrides-partial",
+            Some(r#"{"version":1,"overrides":{"polytone":{"+depends":{"minecraft":">=26.3"}}}}"#),
+        );
+        let mut ctx = fabric_ctx("26.3.1", 25);
+        ctx.loader_version = "0.19.3".to_string();
+        let report = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, ctx).unwrap();
+        assert!(report.blocking);
+        assert!(!report
+            .issues
+            .iter()
+            .any(|i| i.dependency.as_deref() == Some("minecraft")));
+        assert!(report
+            .issues
+            .iter()
+            .any(|i| i.code == "dependencyVersion" && i.dependency.as_deref() == Some("sodium")));
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn unrecognised_override_syntax_only_warns() {
+        let (inst, mods) = polytone_like_pack(
+            "overrides-unknown",
+            Some(r#"{"version":1,"overrides":{"polytone":{"~depends":{"minecraft":"*"}}}}"#),
+        );
+        let mut ctx = fabric_ctx("26.3.1", 25);
+        ctx.loader_version = "0.19.3".to_string();
+        let report = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, ctx).unwrap();
+        assert!(!report.blocking, "unexpected issues: {:?}", report.issues);
+        assert!(report.issues.iter().any(|i| i.code == "unsupportedConstraint"));
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn absent_incompatible_mods_do_not_warn_when_another_jar_is_unreadable() {
+        let inst = temp_test_dir("absent-breaks");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"cape_provider","version":"6.0.0","breaks":{"optifabric":"*"},"conflicts":{"capes":"*"},"suggests":{"modmenu":"*"}}"#,
+        )]);
+        let library = make_zip_bytes(&[("com/example/Library.class", b"not a mod")]);
+        fs::write(mods.join("cape-provider.jar"), jar).unwrap();
+        fs::write(mods.join("plain-library.jar"), library).unwrap();
+
+        let report =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25)).unwrap();
+        assert!(!report.blocking);
+        assert!(
+            !report.issues.iter().any(|i| i.code == "unsupportedConstraint"),
+            "unexpected issues: {:?}",
+            report.issues
+        );
+        // The jar without metadata is still reported, once, on its own.
+        assert!(report
+            .issues
+            .iter()
+            .any(|i| i.code == "unreadableMetadata" && i.files == ["plain-library.jar"]));
+        assert!(report.edges.iter().filter(|e| e.kind == "breaks" || e.kind == "conflicts").all(|e| !e.unknown));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn missing_required_mod_stays_unproven_while_a_jar_is_unreadable() {
+        let inst = temp_test_dir("required-unproven");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"needs_lib","version":"1.0.0","depends":{"some_library":"*"}}"#,
+        )]);
+        let library = make_zip_bytes(&[("com/example/Library.class", b"not a mod")]);
+        fs::write(mods.join("needs-lib.jar"), jar).unwrap();
+        fs::write(mods.join("plain-library.jar"), library).unwrap();
+
+        let report =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25)).unwrap();
+        assert!(!report.blocking, "a possibly hidden provider must not block launch");
+        assert!(report.issues.iter().any(|i| i.code == "unsupportedConstraint"));
+
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn trailing_hyphen_upper_bounds_are_understood() {
+        let inst = temp_test_dir("trailing-hyphen");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        let jar = make_zip_bytes(&[(
+            "fabric.mod.json",
+            br#"{"id":"pinned","version":"1.0.0","depends":{"minecraft":">=26.3 <26.4-"}}"#,
+        )]);
+        fs::write(mods.join("pinned.jar"), jar).unwrap();
+
+        let inside =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.3", 25)).unwrap();
+        assert!(inside.issues.is_empty(), "unexpected issues: {:?}", inside.issues);
+
+        let outside =
+            analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("26.4", 25)).unwrap();
+        assert!(outside.blocking);
+        assert!(outside.issues.iter().any(|i| i.code == "dependencyVersion"));
 
         let _ = fs::remove_dir_all(&inst);
     }

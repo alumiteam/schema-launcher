@@ -32,10 +32,14 @@ use tokio::process::Command;
 use tokio::sync::{oneshot, watch};
 
 pub const HORIZON_RELEASES_API: &str =
+    "https://dl.playhorizon.dev/dist/releases.json";
+/// Location used before Horizon moved its catalog to `/dist/`. Only consulted
+/// when the current catalog cannot be read or lists no compatible build.
+const HORIZON_LEGACY_RELEASES_API: &str =
     "https://dl.playhorizon.dev/releases.json";
 pub const HORIZON_WEBSITE_URL: &str = "https://playhorizon.dev";
 pub const HORIZON_DOWNLOAD_JOB: &str = "__schema_horizon_client__";
-const HORIZON_MAX_API_BYTES: usize = 2 * 1024 * 1024;
+const HORIZON_MAX_API_BYTES: usize = 4 * 1024 * 1024;
 const HORIZON_MAX_ARCHIVE_FILES: usize = 8192;
 const HORIZON_MAX_EXTRACT_BYTES: u64 = 1024 * 1024 * 1024;
 const HORIZON_MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
@@ -363,6 +367,9 @@ fn build_display_label(id: &str) -> String {
         if rest.len() > 11 {
             return format!("Nightly · {}", &rest[11..]);
         }
+        if !rest.is_empty() {
+            return format!("Nightly · {rest}");
+        }
         return "Nightly".to_string();
     }
     id.to_string()
@@ -643,20 +650,18 @@ pub async fn get_horizon_status(
     })
 }
 
-#[derive(Deserialize)]
-struct HorizonCatalogRelease {
-    tag_name: String,
-    name: Option<String>,
-    draft: Option<bool>,
-    published_at: Option<String>,
-    assets: Vec<HorizonCatalogAsset>,
-}
-
-#[derive(Deserialize)]
-struct HorizonCatalogAsset {
-    name: String,
-    size: i64,
-    browser_download_url: String,
+/// One installable build taken from the catalog, before its checksum is known.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct HorizonCatalogCandidate {
+    tag: String,
+    title: String,
+    published_at: String,
+    asset_name: String,
+    asset_size: i64,
+    download_url: String,
+    /// SHA-256 published in the catalog itself. When absent the checksum is read
+    /// from the `SHA256SUMS` file that sits next to the archive.
+    sha256: Option<String>,
 }
 
 fn release_checksum<'a>(sums: &'a str, filename: &str) -> Option<&'a str> {
@@ -669,90 +674,265 @@ fn release_checksum<'a>(sums: &'a str, filename: &str) -> Option<&'a str> {
     })
 }
 
-#[tauri::command(rename_all = "camelCase")]
-pub async fn fetch_horizon_releases() -> Result<Vec<HorizonReleaseInfo>, String> {
+fn catalog_text<'a>(
+    object: &'a serde_json::Map<String, serde_json::Value>,
+    keys: &[&str],
+) -> Option<&'a str> {
+    keys.iter()
+        .find_map(|key| object.get(*key).and_then(serde_json::Value::as_str))
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+}
+
+fn catalog_digest(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    let digest = raw.strip_prefix("sha256:").unwrap_or(raw);
+    (digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| digest.to_ascii_lowercase())
+}
+
+/// Fills one `{tag}` / `{file}` download template from the signed list, percent-encoding
+/// each component the way Horizon's own launcher does.
+fn fill_catalog_base(base: &str, tag: &str, file: &str) -> String {
+    fn encode(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for byte in text.bytes() {
+            if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'@' | b'+') {
+                out.push(byte as char);
+            } else {
+                out.push_str(&format!("%{byte:02X}"));
+            }
+        }
+        out
+    }
+    base.replace("{tag}", &encode(tag)).replace("{file}", &encode(file))
+}
+
+/// The first `YYYY-MM-DD` in `text`, if there is one.
+fn catalog_date(text: &str) -> Option<&str> {
+    let bytes = text.as_bytes();
+    (0..bytes.len().saturating_sub(9)).find_map(|start| {
+        let window = bytes.get(start..start + 10)?;
+        let shaped = window.iter().enumerate().all(|(i, b)| match i {
+            4 | 7 => *b == b'-',
+            _ => b.is_ascii_digit(),
+        });
+        let boundary = start == 0 || !bytes[start - 1].is_ascii_digit();
+        (shaped && boundary).then(|| &text[start..start + 10])
+    })
+}
+
+/// Reads the release catalog. Horizon serves it as a signed envelope
+/// (`{"payload": <base64 JSON>, "signatures": [...]}`) whose payload lists `tags`, each with
+/// pinned `files` and the `bases` download templates. A plain list of releases, or an object
+/// that wraps one, is accepted too, so a small change in the layout does not hide every build.
+fn parse_horizon_catalog(
+    body: &[u8],
+    want_assets: &[&str],
+) -> Result<(usize, Vec<HorizonCatalogCandidate>), String> {
+    use serde_json::Value;
+
+    use base64::Engine as _;
+
+    let mut root: Value = serde_json::from_slice(body)
+        .map_err(|e| coded_error("horizon.releases", "invalid Horizon release catalog", Some(&e)))?;
+    // The signed envelope: the list itself is the base64 payload. (Only HTTPS from the
+    // pinned Horizon host and the SHA-256 digests inside the list protect the download here.)
+    if let Some(encoded) = root.get("payload").and_then(Value::as_str) {
+        let decoded = base64::engine::general_purpose::STANDARD
+            .decode(encoded.trim())
+            .map_err(|e| coded_error("horizon.releases", "invalid Horizon release catalog payload", Some(&e)))?;
+        root = serde_json::from_slice(&decoded)
+            .map_err(|e| coded_error("horizon.releases", "invalid Horizon release catalog payload", Some(&e)))?;
+    } else if let Some(inner) = root.get("signed").filter(|inner| inner.is_object()) {
+        root = inner.clone();
+    }
+    let bases: Vec<String> = root
+        .get("bases")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .filter(|base| base.contains("{tag}") && base.contains("{file}"))
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    let entries: Vec<&Value> = match &root {
+        Value::Array(items) => items.iter().collect(),
+        Value::Object(map) => ["tags", "releases", "builds", "items", "versions"]
+            .iter()
+            .find_map(|key| map.get(*key).and_then(Value::as_array))
+            .map(|items| items.iter().collect())
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+
+    let mut out = Vec::new();
+    for entry in &entries {
+        let Some(release) = entry.as_object() else {
+            continue;
+        };
+        if release.get("draft").and_then(Value::as_bool).unwrap_or(false) {
+            continue;
+        }
+        let Some(tag) = catalog_text(release, &["tag_name", "tag", "version", "id"]) else {
+            continue;
+        };
+        // Launcher releases are listed in the same catalog but are not game builds.
+        if tag.starts_with("launcher") || valid_build_id(tag) != Ok(tag) {
+            continue;
+        }
+        let Some(assets) = ["assets", "files", "artifacts"]
+            .iter()
+            .find_map(|key| release.get(*key).and_then(Value::as_array))
+        else {
+            continue;
+        };
+
+        let matched = want_assets.iter().find_map(|wanted| {
+            assets.iter().find_map(|asset| {
+                let asset = asset.as_object()?;
+                if catalog_text(asset, &["name", "filename", "file"])? != *wanted {
+                    return None;
+                }
+                let size = asset.get("size").and_then(Value::as_i64).unwrap_or(0);
+                if size < 0 {
+                    return None;
+                }
+                let sha256 = catalog_text(asset, &["sha256", "digest", "hash"]).and_then(catalog_digest);
+                let url = match catalog_text(
+                    asset,
+                    &["browser_download_url", "download_url", "url", "href"],
+                ) {
+                    Some(url) => url.to_owned(),
+                    // The signed list names download templates; take the first one on the Horizon host.
+                    None => bases
+                        .iter()
+                        .map(|base| fill_catalog_base(base, tag, wanted))
+                        .find(|url| validate_horizon_download_url(url).is_ok())
+                        .unwrap_or_else(|| {
+                            fill_catalog_base("https://dl.playhorizon.dev/{tag}/{file}", tag, wanted)
+                        }),
+                };
+                validate_horizon_download_url(&url).ok()?;
+                if sha256.is_none() {
+                    // The checksum comes from the SHA256SUMS next to the archive,
+                    // so the archive must really live in that folder.
+                    let parsed = reqwest::Url::parse(&url).ok()?;
+                    if parsed.path_segments()?.next_back() != Some(*wanted) {
+                        return None;
+                    }
+                }
+                Some((size, url, sha256))
+            })
+            .map(|(size, url, sha256)| (wanted, size, url, sha256))
+        });
+        let Some((asset_name, asset_size, download_url, sha256)) = matched else {
+            continue;
+        };
+
+        let title = catalog_text(release, &["name", "title"]).unwrap_or(tag).to_string();
+        // A signed list gives no per-build date: nightlies carry it in the title or the tag.
+        let published_at = catalog_text(release, &["published_at", "date", "created_at"])
+            .map(str::to_owned)
+            .or_else(|| {
+                catalog_date(&title)
+                    .or_else(|| catalog_date(tag))
+                    .map(|date| format!("{date}T00:00:00Z"))
+            })
+            .unwrap_or_default();
+        out.push(HorizonCatalogCandidate {
+            tag: tag.to_string(),
+            title,
+            published_at,
+            asset_name: (*asset_name).to_string(),
+            asset_size,
+            download_url,
+            sha256,
+        });
+    }
+    Ok((entries.len(), out))
+}
+
+async fn load_horizon_catalog(
+    address: &str,
+    want_assets: &[&str],
+) -> Result<(usize, Vec<HorizonReleaseInfo>), String> {
     let body = fetch_json_bytes_with_client(
         &NO_REDIRECT_HTTP_CLIENT,
-        HORIZON_RELEASES_API,
+        address,
         HORIZON_MAX_API_BYTES,
         "horizon.releases.net",
         "horizon.releases.http",
         "horizon.releases.meta",
     )
     .await?;
-    let parsed: Vec<HorizonCatalogRelease> = serde_json::from_slice(&body)
-        .map_err(|e| coded_error("horizon.releases", "invalid Horizon release catalog", Some(&e)))?;
+    let (entry_count, candidates) = parse_horizon_catalog(&body, want_assets)?;
 
-    let want_assets = horizon_platform_asset_candidates();
     let mut out = Vec::new();
     let mut checksum_error = None;
-    for rel in parsed {
-        if rel.draft.unwrap_or(false) || valid_build_id(&rel.tag_name) != Ok(rel.tag_name.as_str()) {
-            continue;
-        }
-        let base = format!("https://dl.playhorizon.dev/{}", rel.tag_name);
-        let matched = want_assets.iter().find_map(|name| {
-            rel.assets.iter().find(|asset| {
-                asset.name == *name && asset.size > 0
-                    && asset.browser_download_url == format!("{base}/{name}")
-            })
-        });
-        let Some(asset) = matched else {
-            continue;
-        };
-        let sums = match fetch_metadata_bytes_with_client(
-            &NO_REDIRECT_HTTP_CLIENT,
-            &format!("{base}/SHA256SUMS"),
-            64 * 1024,
-            "horizon.releases.net",
-            "horizon.releases.http",
-            "horizon.releases.meta",
-        )
-        .await
-        {
-            Ok(sums) => sums,
-            Err(error) => {
-                checksum_error = Some(error);
-                continue;
+    for candidate in candidates {
+        let digest = match candidate.sha256.clone() {
+            Some(digest) => digest,
+            None => {
+                let sums_url = reqwest::Url::parse(&candidate.download_url)
+                    .and_then(|url| url.join("SHA256SUMS"))
+                    .map_err(|e| coded_error("horizon.releases", "invalid Horizon checksum URL", Some(&e)))?;
+                validate_horizon_download_url(sums_url.as_str())?;
+                let sums = match fetch_metadata_bytes_with_client(
+                    &NO_REDIRECT_HTTP_CLIENT,
+                    sums_url.as_str(),
+                    64 * 1024,
+                    "horizon.releases.net",
+                    "horizon.releases.http",
+                    "horizon.releases.meta",
+                )
+                .await
+                {
+                    Ok(sums) => sums,
+                    Err(error) => {
+                        checksum_error = Some(error);
+                        continue;
+                    }
+                };
+                let Some(digest) = std::str::from_utf8(&sums)
+                    .ok()
+                    .and_then(|sums| release_checksum(sums, &candidate.asset_name))
+                else {
+                    checksum_error =
+                        Some(coded_error("horizon.releases", "missing Horizon archive checksum", None));
+                    continue;
+                };
+                digest.to_ascii_lowercase()
             }
         };
-        let Some(digest) = std::str::from_utf8(&sums)
-            .ok()
-            .and_then(|sums| release_checksum(sums, &asset.name))
-        else {
-            checksum_error = Some(coded_error("horizon.releases", "missing Horizon archive checksum", None));
-            continue;
-        };
 
-        let title = rel
-            .name
-            .unwrap_or_else(|| rel.tag_name.clone())
-            .trim()
-            .to_string();
-        let published_at = rel.published_at.unwrap_or_default();
-        let nightly = rel.tag_name == "nightly";
-        let commit_sha = title
+        let nightly = candidate.tag.starts_with("nightly");
+        let commit_sha = candidate
+            .title
             .split("·")
             .nth(1)
             .map(str::trim)
             .filter(|s| s.len() >= 6 && s.len() <= 16 && s.chars().all(|c| c.is_ascii_hexdigit()))
             .unwrap_or_default()
             .to_string();
-        let build_id = parse_nightly_build_id(&rel.tag_name, &title, &published_at);
+        let build_id = parse_nightly_build_id(&candidate.tag, &candidate.title, &candidate.published_at);
 
         out.push(HorizonReleaseInfo {
             build_id,
-            tag: rel.tag_name,
-            title,
+            tag: candidate.tag,
+            title: candidate.title,
             nightly,
-            published_at,
+            published_at: candidate.published_at,
             commit_sha,
             html_url: "https://playhorizon.dev/releases".to_string(),
             asset: HorizonReleaseAsset {
-                name: asset.name.clone(),
-                size: asset.size,
-                download_url: asset.browser_download_url.clone(),
-                sha256: digest.to_owned(),
+                name: candidate.asset_name,
+                size: candidate.asset_size,
+                download_url: candidate.download_url,
+                sha256: digest,
             },
         });
     }
@@ -761,7 +941,42 @@ pub async fn fetch_horizon_releases() -> Result<Vec<HorizonReleaseInfo>, String>
             return Err(error);
         }
     }
-    Ok(out)
+    Ok((entry_count, out))
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub async fn fetch_horizon_releases() -> Result<Vec<HorizonReleaseInfo>, String> {
+    let want_assets = horizon_platform_asset_candidates();
+    let mut first_error = None;
+    let mut reached_catalog = false;
+    let mut listed_entries = 0;
+    for address in [HORIZON_RELEASES_API, HORIZON_LEGACY_RELEASES_API] {
+        match load_horizon_catalog(address, want_assets).await {
+            Ok((entries, releases)) => {
+                reached_catalog = true;
+                listed_entries += entries;
+                if !releases.is_empty() {
+                    return Ok(releases);
+                }
+            }
+            Err(error) => {
+                first_error.get_or_insert(error);
+            }
+        }
+    }
+    if reached_catalog {
+        if listed_entries > 0 {
+            return Err(coded_error(
+                "horizon.releases",
+                "the Horizon catalog has no build for this platform",
+                None,
+            ));
+        }
+        return Ok(Vec::new());
+    }
+    Err(first_error.unwrap_or_else(|| {
+        coded_error("horizon.releases", "could not load the Horizon release catalog", None)
+    }))
 }
 
 fn ensure_unix_exec_perm(path: &Path) {
@@ -1844,6 +2059,174 @@ pub async fn set_horizon_content_stored(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // catalog-tests-start
+    const WINDOWS_ZIP: &[&str] = &["horizon-windows-x64.zip"];
+
+    fn catalog_candidates(json: &str) -> Vec<HorizonCatalogCandidate> {
+        parse_horizon_catalog(json.as_bytes(), WINDOWS_ZIP).unwrap().1
+    }
+
+    #[test]
+    fn catalog_reads_the_previous_release_list_layout() {
+        let found = catalog_candidates(
+            r#"[{"tag_name":"v0.2.97","name":"Horizon 0.2.97","draft":false,
+                "published_at":"2026-12-01T10:00:00Z","assets":[
+                  {"name":"horizon-windows-x64.zip","size":123,
+                   "browser_download_url":"https://dl.playhorizon.dev/v0.2.97/horizon-windows-x64.zip"}]}]"#,
+        );
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].tag, "v0.2.97");
+        assert_eq!(found[0].asset_size, 123);
+        assert_eq!(found[0].sha256, None, "the checksum comes from SHA256SUMS");
+    }
+
+    #[test]
+    fn catalog_accepts_a_wrapped_list_with_pinned_checksums() {
+        let hash = "AB".repeat(32);
+        let found = catalog_candidates(&format!(
+            r#"{{"releases":[{{"tag":"nightly-2026-12-20-c666da0","title":"Nightly 2026-12-20 · c666da0",
+                "assets":[{{"filename":"horizon-windows-x64.zip","size":9,
+                  "url":"https://dl.playhorizon.dev/objects/{hash}","digest":"sha256:{hash}"}}]}}]}}"#
+        ));
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].sha256.as_deref(), Some("ab".repeat(32).as_str()));
+        assert!(found[0].download_url.starts_with("https://dl.playhorizon.dev/objects/"));
+        assert_eq!(
+            parse_nightly_build_id(&found[0].tag, &found[0].title, &found[0].published_at),
+            "nightly-2026-12-20-c666da0"
+        );
+    }
+
+    #[test]
+    fn catalog_skips_launcher_drafts_and_untrusted_downloads() {
+        let hash = "cd".repeat(32);
+        let asset_on = |host: &str| {
+            format!(
+                r#"[{{"name":"horizon-windows-x64.zip","size":1,"sha256":"{hash}",
+                   "browser_download_url":"https://{host}/objects/{hash}"}}]"#
+            )
+        };
+        let json = format!(
+            r#"[
+              {{"tag_name":"launcher@0.2.114","assets":{ok}}},
+              {{"tag_name":"v1.0.0","draft":true,"assets":{ok}}},
+              {{"tag_name":"v1.0.1","assets":{evil}}},
+              {{"tag_name":"v1.0.2","assets":[{{"name":"other.zip","size":1}}]}},
+              {{"tag_name":"bad/tag","assets":{ok}}},
+              {{"tag_name":"v1.0.3","assets":{ok}}}
+            ]"#,
+            ok = asset_on("dl.playhorizon.dev"),
+            evil = asset_on("example.com"),
+        );
+        let (entries, found) = parse_horizon_catalog(json.as_bytes(), WINDOWS_ZIP).unwrap();
+        assert_eq!(entries, 6);
+        assert_eq!(found.iter().map(|c| c.tag.as_str()).collect::<Vec<_>>(), ["v1.0.3"]);
+    }
+
+    #[test]
+    fn catalog_needs_a_pinned_checksum_or_a_sibling_checksum_file() {
+        // No pinned checksum and the archive is not next to a SHA256SUMS file.
+        let json = r#"[{"tag_name":"v1.0.0","assets":[{"name":"horizon-windows-x64.zip","size":1,
+            "browser_download_url":"https://dl.playhorizon.dev/objects/not-the-asset-name"}]}]"#;
+        assert!(catalog_candidates(json).is_empty());
+        // Without any URL the previous per-tag layout is assumed.
+        let json = r#"[{"tag_name":"v1.0.0","assets":[{"name":"horizon-windows-x64.zip","size":1}]}]"#;
+        assert_eq!(
+            catalog_candidates(json)[0].download_url,
+            "https://dl.playhorizon.dev/v1.0.0/horizon-windows-x64.zip"
+        );
+    }
+
+    #[test]
+    fn catalog_rejects_invalid_json_and_reports_entry_count() {
+        assert!(parse_horizon_catalog(b"not json", WINDOWS_ZIP).is_err());
+        let (entries, found) = parse_horizon_catalog(b"{\"releases\":[]}", WINDOWS_ZIP).unwrap();
+        assert_eq!((entries, found.len()), (0, 0));
+    }
+
+    fn signed_catalog(payload: &str) -> Vec<u8> {
+        use base64::Engine as _;
+        let encoded = base64::engine::general_purpose::STANDARD.encode(payload);
+        format!(r#"{{"payload":"{encoded}","signatures":["c2ln"]}}"#).into_bytes()
+    }
+
+    #[test]
+    fn catalog_reads_the_signed_envelope_served_by_horizon() {
+        let sha_game = "a".repeat(64);
+        let sha_old = "b".repeat(64);
+        let payload = format!(
+            r#"{{"format":2,"role":"releases","epoch":1,"seq":9,"issued_at":"2026-12-24T10:00:00Z",
+            "bases":["https://dl.playhorizon.dev/{{tag}}/{{file}}"],
+            "objects":{{}},"links":null,
+            "tags":[
+              {{"tag":"nightly-2026-12-24-ee172b7","title":"Nightly 2026-12-24 · ee172b7","sums":"{sums}","minecraft":"26.3",
+                "files":[{{"name":"horizon-linux-x86_64.tar.gz","sha256":"{other}","size":5}},
+                         {{"name":"horizon-windows-x64.zip","sha256":"{sha_game}","size":123456}}]}},
+              {{"tag":"v2026.10.13","title":"Horizon 2026.10.13","sums":"{sums}",
+                "files":[{{"name":"horizon-windows-x64.zip","sha256":"{sha_old}","size":99}}]}},
+              {{"tag":"sdk-c666da0","title":"Nightly Mod SDK c666da0","sums":"{sums}",
+                "files":[{{"name":"api-x86_64-pc-windows-gnu-server.tar.xz","sha256":"{other}","size":7}}]}},
+              {{"tag":"launcher@0.2.123","title":"Horizon launcher 0.2.123","sums":"{sums}",
+                "files":[{{"name":"horizon-windows-x64.zip","sha256":"{other}","size":7}}]}}
+            ]}}"#,
+            sums = "c".repeat(64),
+            other = "d".repeat(64),
+        );
+        let (count, builds) =
+            parse_horizon_catalog(&signed_catalog(&payload), &["horizon-windows-x64.zip"]).unwrap();
+        assert_eq!(count, 4);
+        assert_eq!(builds.len(), 2, "{builds:?}");
+        let nightly = &builds[0];
+        assert_eq!(nightly.tag, "nightly-2026-12-24-ee172b7");
+        assert_eq!(nightly.title, "Nightly 2026-12-24 · ee172b7");
+        assert_eq!(
+            nightly.download_url,
+            "https://dl.playhorizon.dev/nightly-2026-12-24-ee172b7/horizon-windows-x64.zip"
+        );
+        assert_eq!(nightly.sha256.as_deref(), Some(sha_game.as_str()));
+        assert_eq!(nightly.asset_size, 123456);
+        assert_eq!(nightly.published_at, "2026-12-24T00:00:00Z");
+        let stable = &builds[1];
+        assert_eq!(stable.tag, "v2026.10.13");
+        assert_eq!(stable.sha256.as_deref(), Some(sha_old.as_str()));
+        assert_eq!(stable.published_at, "");
+    }
+
+    #[test]
+    fn catalog_signed_envelope_ignores_foreign_hosts_and_bad_payloads() {
+        let payload = format!(
+            r#"{{"bases":["https://evil.example/{{tag}}/{{file}}"],"tags":[
+              {{"tag":"nightly-2026-12-24","title":"Nightly 2026-12-24","sums":"{d}",
+                "files":[{{"name":"horizon-windows-x64.zip","sha256":"{d}","size":1}}]}}]}}"#,
+            d = "e".repeat(64)
+        );
+        // A foreign base is skipped; the Horizon host template is used instead.
+        let (_, builds) =
+            parse_horizon_catalog(&signed_catalog(&payload), &["horizon-windows-x64.zip"]).unwrap();
+        assert_eq!(builds.len(), 1);
+        assert!(builds[0].download_url.starts_with("https://dl.playhorizon.dev/nightly-2026-12-24/"));
+
+        assert!(parse_horizon_catalog(br#"{"payload":"!!!not base64!!!","signatures":[]}"#, &[]).is_err());
+        let not_json = {
+            use base64::Engine as _;
+            let encoded = base64::engine::general_purpose::STANDARD.encode("not json");
+            format!(r#"{{"payload":"{encoded}","signatures":[]}}"#)
+        };
+        assert!(parse_horizon_catalog(not_json.as_bytes(), &[]).is_err());
+    }
+
+    #[test]
+    fn catalog_download_templates_are_percent_encoded() {
+        assert_eq!(
+            fill_catalog_base("https://dl.playhorizon.dev/{tag}/{file}", "a/b", "c d.zip"),
+            "https://dl.playhorizon.dev/a%2Fb/c%20d.zip"
+        );
+        assert_eq!(catalog_date("Nightly 2026-12-24 · ee172b7"), Some("2026-12-24"));
+        assert_eq!(catalog_date("nightly-2026-12-24-ee172b7"), Some("2026-12-24"));
+        assert_eq!(catalog_date("v2026.10.13"), None);
+    }
+    // catalog-tests-end
 
     #[test]
     fn reads_only_matching_sha256_from_release_checksums() {

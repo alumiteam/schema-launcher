@@ -865,6 +865,11 @@ export const polishTranslations = {
   modConflictChecking: 'Sprawdzanie drzewa zależności…',
   modConflictClean: 'Nie znaleziono znanych konfliktów',
   modConflictBlocked: 'Rozwiąż konflikty modów przed uruchomieniem',
+  modConflictLaunchAnywayTitle: 'Uruchomić mimo to?',
+  modConflictLaunchAnywayMessage:
+    'Kontrola modów wykryła problemy, które zwykle uniemożliwiają uruchomienie gry:\n\n{issues}\n\nGra może się zawiesić lub się nie wczytać.',
+  modConflictLaunchAnyway: 'Uruchom',
+  modConflictDontLaunch: 'Nie uruchamiaj',
   modConflictWarnings: 'Sprawdź ostrzeżenia dotyczące modów',
   modConflictFailed:
     'Nie udało się ukończyć sprawdzania modów. Uruchomienie jest dozwolone; gra sprawdzi swoje pliki.',

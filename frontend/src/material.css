@@ -875,6 +875,19 @@
   padding: 20px;
   background: var(--surface-soft);
 }
+/* Without a visible border the native legend straddled the card edge; keep the title inside the card. */
+#app > .app-shell fieldset.appearance-card > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+}
+#app > .app-shell fieldset.appearance-card > legend + * {
+  clear: both;
+}
+#app > .app-shell fieldset.appearance-card.layout-appearance > legend {
+  margin-bottom: -4px;
+}
 #app > .app-shell .source-tabs {
   padding: 4px;
   gap: 4px;

@@ -357,6 +357,7 @@
   .ai-mode-segments {
     display: inline-flex;
     align-self: flex-start;
+    margin-top: 4px;
     padding: 4px;
     gap: 4px;
     border-radius: calc(24px * var(--ui-corner-factor, 1));

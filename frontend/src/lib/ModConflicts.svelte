@@ -9,6 +9,7 @@
   } from './icons';
   import { createTranslator, type Locale, type TranslationKey } from './i18n';
   import {
+    describeModConflictIssue,
     modDependencyStatus,
     type ModConflictReport,
     type ModConflictIssue,
@@ -82,43 +83,8 @@
       : ['optional', 'suggests', 'recommends'].includes(kind)
         ? 'modConflictOptional'
         : 'modConflictRequired';
-  const keys: Record<string, TranslationKey> = {
-    duplicateMod: 'modConflictDuplicate',
-    incompatibleMods: 'modConflictIncompatibility',
-    overlappingFeatures: 'modConflictOverlap',
-    missingDependency: 'modConflictDependency',
-    dependencyVersion: 'modConflictVersion',
-    recommendedDependency: 'modConflictRecommended',
-    loaderMismatch: 'modConflictLoader',
-    gameVersionMismatch: 'modConflictGameVersion',
-    unreadableMetadata: 'modConflictMetadata',
-    unsupportedConstraint: 'modConflictConstraint',
-    unverifiedCatalog: 'modConflictCatalog',
-    catalogDependency: 'modConflictCatalogDependency',
-    catalogConflict: 'modConflictIncompatibility',
-    analysisLimit: 'modConflictLimit',
-    runtimeUnknown: 'modConflictRuntime',
-    inspectionUnavailable: 'modConflictFailed',
-    loaderConfiguration: 'modConflictConfiguration',
-  };
   const describe = (issue: ModConflictIssue) =>
-    t(keys[issue.code] || 'modConflictGeneric', {
-      mods: issue.mods.length
-        ? [
-            'incompatibleMods',
-            'catalogConflict',
-            'missingDependency',
-            'dependencyVersion',
-            'recommendedDependency',
-            'catalogDependency',
-            'unsupportedConstraint',
-          ].includes(issue.code)
-          ? issue.mods[0]
-          : issue.mods.join(' + ')
-        : issue.files.join(', '),
-      dependency: issue.dependency || '',
-      constraint: issue.constraint || '',
-    });
+    describeModConflictIssue(issue, t);
 </script>
 
 <section
@@ -246,7 +212,7 @@
     display: grid;
     gap: 9px;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12px;
   }
   .mod-conflicts.blocked {
     border-color: var(--danger, #c45959);
@@ -316,11 +282,18 @@
   }
   .conflict-issues {
     margin: 0;
-    padding-left: 19px;
+    padding: 2px 8px 2px 19px;
     display: grid;
     gap: 8px;
-    max-height: 220px;
+    max-height: min(240px, 40vh);
     overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .conflict-issues:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 6px;
   }
   .conflict-issues li span {
     display: block;
