@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createTranslator } from './i18n';
 import {
+  blockingConflictLines,
   checkModsBeforeLaunch,
   cacheModConflictReport,
   modDependencyStatus,
@@ -399,5 +401,66 @@ describe('dependency graph status shown to the player', () => {
         ).toBe('unknown');
       }
     }
+  });
+});
+
+describe('launch anyway prompt', () => {
+  const issue = (
+    code: string,
+    severity: 'error' | 'warning',
+    mods: string[]
+  ) => ({
+    severity,
+    code,
+    message: code,
+    mods,
+    files: [],
+    dependency: 'fabric-api',
+    constraint: '>=0.100',
+  });
+
+  it('lists only the localized blocking errors, without duplicates', () => {
+    const report: ModConflictReport = {
+      ...scan(),
+      blocking: true,
+      issues: [
+        issue('unsupportedConstraint', 'warning', ['polytone']),
+        issue('duplicateMod', 'error', ['sodium']),
+        issue('duplicateMod', 'error', ['sodium']),
+        issue('missingDependency', 'error', ['iris']),
+      ],
+    };
+    const lines = blockingConflictLines(report, createTranslator('ru'));
+    expect(lines).toHaveLength(2);
+    expect(lines.every((line) => line.startsWith('• '))).toBe(true);
+    expect(lines[0]).toContain('sodium');
+    expect(lines[1]).toContain('iris');
+    expect(lines.join('')).not.toContain('polytone');
+  });
+
+  it('caps a long list and reports how many lines were left out', () => {
+    const report: ModConflictReport = {
+      ...scan(),
+      blocking: true,
+      issues: ['a', 'b', 'c', 'd', 'e', 'f'].map((id) =>
+        issue('missingDependency', 'error', [id])
+      ),
+    };
+    const lines = blockingConflictLines(report, createTranslator('en'), 4);
+    expect(lines).toHaveLength(5);
+    expect(lines[4]).toBe('• +2');
+  });
+
+  it('has the prompt texts in every language', () => {
+    for (const locale of ['en', 'ru', 'uk', 'es', 'pl', 'de'] as const) {
+      const t = createTranslator(locale);
+      expect(t('modConflictLaunchAnywayTitle')).not.toBe('');
+      expect(t('modConflictLaunchAnyway')).not.toBe('');
+      expect(t('modConflictDontLaunch')).not.toBe('');
+      expect(
+        t('modConflictLaunchAnywayMessage', { issues: '• x' })
+      ).toContain('• x');
+    }
+    expect(createTranslator('ru')('modConflictLaunchAnyway')).toBe('Запустить');
   });
 });

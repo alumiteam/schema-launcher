@@ -60,6 +60,9 @@ pub struct InstalledLaunchRequest {
     pub auto_tune: bool,
     #[serde(default, skip_serializing_if = "String::is_empty", rename = "preferredGC")]
     pub preferred_gc: String,
+    /// Set only after the player confirmed "launch anyway" for blocking mod conflicts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ignore_mod_conflicts: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -89,6 +92,9 @@ pub struct LaunchRequest {
     pub server_address: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub minecraft_version: String,
+    /// Set only after the player confirmed "launch anyway" for blocking mod conflicts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ignore_mod_conflicts: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -949,7 +955,12 @@ pub async fn prepare_installed_launch_internal(
         (java.path, java.major, Vec::new())
     };
 
-    validate_mod_conflicts_for_launch(&record.instance.instance_id, Path::new(&record.instance.directory))?;
+    if !request.ignore_mod_conflicts {
+        validate_mod_conflicts_for_launch(
+            &record.instance.instance_id,
+            Path::new(&record.instance.directory),
+        )?;
+    }
 
     let selected_identity = match identity {
         Some(id) => id.clone(),
@@ -1115,6 +1126,7 @@ pub async fn prepare_installed_launch_internal(
         java_args,
         server_address: String::new(),
         minecraft_version: record.instance.version,
+        ignore_mod_conflicts: request.ignore_mod_conflicts,
     };
     validate_launch(&result).await?;
     Ok(result)
@@ -1188,7 +1200,9 @@ async fn launch_minecraft_impl(
             None,
         ));
     }
-    validate_mod_conflicts_for_launch("", &directory)?;
+    if !request.ignore_mod_conflicts {
+        validate_mod_conflicts_for_launch("", &directory)?;
+    }
 
     let session_id = console.reserve_game_console(&directory, &log_path_str, &request.args)?;
     let redact = console
@@ -1447,6 +1461,30 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn ignore_mod_conflicts_is_off_unless_the_frontend_sets_it() {
+        let installed: InstalledLaunchRequest = serde_json::from_value(json!({
+            "instanceId": "a",
+            "gameDirectory": "b",
+            "javaPath": "c",
+            "username": "d",
+            "memoryMB": 2048
+        }))
+        .unwrap();
+        assert!(!installed.ignore_mod_conflicts);
+        let confirmed: InstalledLaunchRequest = serde_json::from_value(json!({
+            "instanceId": "a",
+            "ignoreModConflicts": true
+        }))
+        .unwrap();
+        assert!(confirmed.ignore_mod_conflicts);
+        let manual: LaunchRequest = serde_json::from_value(json!({})).unwrap();
+        assert!(!manual.ignore_mod_conflicts);
+        assert!(!serde_json::to_string(&installed)
+            .unwrap()
+            .contains("ignoreModConflicts"));
+    }
+
+    #[test]
     fn server_address_validation_and_quick_play() {
         let valid = [
             ("  Play.Example.org ", "play.example.org"),
@@ -1664,6 +1702,7 @@ mod tests {
             java_args: vec!["-Dcustom=1".into()],
             auto_tune: false,
             preferred_gc: String::new(),
+            ignore_mod_conflicts: false,
         };
 
         let public_cmd = prepare_installed_launch_internal(&runtime, req.clone(), None)

@@ -879,6 +879,11 @@ export const germanTranslations = {
   modConflictChecking: 'Abhängigkeitsbaum wird geprüft…',
   modConflictClean: 'Keine bekannten Konflikte gefunden',
   modConflictBlocked: 'Behebe die Mod-Konflikte vor dem Start',
+  modConflictLaunchAnywayTitle: 'Trotzdem starten?',
+  modConflictLaunchAnywayMessage:
+    'Die Mod-Prüfung hat Probleme gefunden, die den Spielstart normalerweise verhindern:\n\n{issues}\n\nDas Spiel kann abstürzen oder nicht laden.',
+  modConflictLaunchAnyway: 'Starten',
+  modConflictDontLaunch: 'Nicht starten',
   modConflictWarnings: 'Prüfe diese Mod-Warnungen',
   modConflictFailed:
     'Die Mod-Prüfung konnte nicht abgeschlossen werden. Der Start ist erlaubt; das Spiel überprüft seine Dateien.',

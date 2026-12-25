@@ -1,3 +1,5 @@
+import type { TranslationKey, Translator } from './i18n';
+
 export interface ModConflictIssue {
   severity: 'error' | 'warning';
   code: string;
@@ -178,4 +180,65 @@ export function modDependencyStatus(
   if (!edge.satisfied && (edge.kind === 'optional' || edge.kind === 'suggests'))
     return 'optional';
   return edge.satisfied ? 'satisfied' : 'missing';
+}
+
+const issueMessageKeys: Record<string, TranslationKey> = {
+  duplicateMod: 'modConflictDuplicate',
+  incompatibleMods: 'modConflictIncompatibility',
+  overlappingFeatures: 'modConflictOverlap',
+  missingDependency: 'modConflictDependency',
+  dependencyVersion: 'modConflictVersion',
+  recommendedDependency: 'modConflictRecommended',
+  loaderMismatch: 'modConflictLoader',
+  gameVersionMismatch: 'modConflictGameVersion',
+  unreadableMetadata: 'modConflictMetadata',
+  unsupportedConstraint: 'modConflictConstraint',
+  unverifiedCatalog: 'modConflictCatalog',
+  catalogDependency: 'modConflictCatalogDependency',
+  catalogConflict: 'modConflictIncompatibility',
+  analysisLimit: 'modConflictLimit',
+  runtimeUnknown: 'modConflictRuntime',
+  inspectionUnavailable: 'modConflictFailed',
+  loaderConfiguration: 'modConflictConfiguration',
+};
+
+const firstModIssueCodes = new Set([
+  'incompatibleMods',
+  'catalogConflict',
+  'missingDependency',
+  'dependencyVersion',
+  'recommendedDependency',
+  'catalogDependency',
+  'unsupportedConstraint',
+]);
+
+/** One localized sentence for a detector issue, shared by the panel and the launch prompt. */
+export function describeModConflictIssue(
+  issue: ModConflictIssue,
+  t: Translator
+): string {
+  return t(issueMessageKeys[issue.code] || 'modConflictGeneric', {
+    mods: issue.mods.length
+      ? firstModIssueCodes.has(issue.code)
+        ? issue.mods[0]
+        : issue.mods.join(' + ')
+      : issue.files.join(', '),
+    dependency: issue.dependency || '',
+    constraint: issue.constraint || '',
+  });
+}
+
+/** Blocking errors first, at most `limit` localized lines, for the launch prompt. */
+export function blockingConflictLines(
+  report: ModConflictReport,
+  t: Translator,
+  limit = 4
+): string[] {
+  const fatal = report.issues.filter(
+    (issue) => issue.severity === 'error' && fatalModIssueCodes.has(issue.code)
+  );
+  const lines = [...new Set(fatal.map((issue) => describeModConflictIssue(issue, t)))];
+  const shown = lines.slice(0, limit).map((line) => `• ${line}`);
+  if (lines.length > limit) shown.push(`• +${lines.length - limit}`);
+  return shown;
 }

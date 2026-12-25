@@ -65,6 +65,30 @@ export const modConflictTranslations = {
     'Виправ конфлікти модів перед запуском',
     'Resuelve los conflictos antes de iniciar',
   ],
+  modConflictLaunchAnywayTitle: [
+    'Launch anyway?',
+    'Запустить в любом случае?',
+    'Запустити попри це?',
+    '¿Iniciar de todos modos?',
+  ],
+  modConflictLaunchAnywayMessage: [
+    'The mod check found problems that normally stop the game from starting:\n\n{issues}\n\nThe game may crash or fail to load.',
+    'Проверка модов нашла проблемы, из-за которых игра обычно не запускается:\n\n{issues}\n\nИгра может вылететь или не загрузиться.',
+    'Перевірка модів знайшла проблеми, через які гра зазвичай не запускається:\n\n{issues}\n\nГра може вилетіти або не завантажитися.',
+    'La revisión de mods encontró problemas que normalmente impiden iniciar el juego:\n\n{issues}\n\nEl juego puede cerrarse o no cargar.',
+  ],
+  modConflictLaunchAnyway: [
+    'Launch',
+    'Запустить',
+    'Запустити',
+    'Iniciar',
+  ],
+  modConflictDontLaunch: [
+    "Don't launch",
+    'Не запускать',
+    'Не запускати',
+    'No iniciar',
+  ],
   modConflictWarnings: [
     'Review these mod warnings',
     'Проверь предупреждения о модах',

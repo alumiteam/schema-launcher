@@ -97,6 +97,7 @@
   import AlertDialog from './lib/AlertDialog.svelte';
   import { getQuickActionShortcut } from './lib/quick-actions';
   import {
+    blockingConflictLines,
     checkModsBeforeLaunch,
     cacheModConflictReport,
     type ModConflictReport,
@@ -2213,6 +2214,24 @@
     }
   }
 
+  // "Launch anyway?" prompt shown when the detector proves a blocking conflict.
+  let launchAnywayPrompt = $state<{
+    lines: string[];
+    resolve: (launchIt: boolean) => void;
+  } | null>(null);
+
+  function askLaunchAnyway(report: ModConflictReport) {
+    return new Promise<boolean>((resolve) => {
+      launchAnywayPrompt = { lines: blockingConflictLines(report, t), resolve };
+    });
+  }
+
+  function answerLaunchAnyway(launchIt: boolean) {
+    const prompt = launchAnywayPrompt;
+    launchAnywayPrompt = null;
+    prompt?.resolve(launchIt);
+  }
+
   async function launch(serverAddress = '', target = instance) {
     if (target?.id === deletingInstanceId) return;
     if (running || launching || !target) return;
@@ -2246,6 +2265,7 @@
     launchError = '';
     modReports = cacheModConflictReport(modReports, launchTarget.id, null);
     openInstanceManager(launchTarget, 'console');
+    let ignoreModConflicts = false;
     try {
       // Commit a recent account switch before starting Java. Tokens are resolved
       // by the native backend; schema.json stores public account metadata and selection.
@@ -2309,12 +2329,14 @@
           report
         );
         if (report.blocking) {
-          launchError = t('modConflictBlocked');
-          openInstanceManager(launchTarget, 'mods');
-          notify(launchError, true);
-          return;
-        }
-        if (report.issues.length) {
+          if (!(await askLaunchAnyway(report))) {
+            launchError = t('modConflictBlocked');
+            openInstanceManager(launchTarget, 'mods');
+            notify(launchError, true);
+            return;
+          }
+          ignoreModConflicts = true;
+        } else if (report.issues.length) {
           const mods = [
             ...new Set(report.issues.flatMap((issue) => issue.mods)),
           ]
@@ -2354,6 +2376,7 @@
                 memoryMB: s.memoryMB,
                 gameArgs: parseArgumentList(s.gameArgs),
                 javaArgs: javaArguments,
+                ignoreModConflicts,
               })
             : await native.LaunchMinecraft({
                 closeLauncherAfterLaunch: s.closeLauncherAfterLaunch,
@@ -2368,6 +2391,7 @@
                 classPath: parseArgumentList(s.classPath),
                 args: parseArgumentList(s.gameArgs),
                 javaArgs: javaArguments,
+                ignoreModConflicts,
               });
         },
         (active) => {
@@ -2431,7 +2455,7 @@
         notify(launchError, true);
         return;
       }
-      if (/modConflicts\.blocking/.test(String(error))) {
+      if (/modConflicts\.blocking|launch\.modConflict/.test(String(error))) {
         launchError = t('modConflictBlocked');
         openInstanceManager(launchTarget, 'mods');
         notify(launchError, true);
@@ -4074,6 +4098,19 @@
     tone="danger"
     onconfirm={() => void confirmRemoveInstance()}
     oncancel={() => (deleteRequest = undefined)}
+  />
+  <AlertDialog
+    open={!!launchAnywayPrompt}
+    title={t('modConflictLaunchAnywayTitle')}
+    message={t('modConflictLaunchAnywayMessage', {
+      issues: launchAnywayPrompt?.lines.join('\n') ?? '',
+    })}
+    confirmLabel={t('modConflictLaunchAnyway')}
+    cancelLabel={t('modConflictDontLaunch')}
+    closeLabel={t('closeDialog')}
+    tone="danger"
+    onconfirm={() => answerLaunchAnyway(true)}
+    oncancel={() => answerLaunchAnyway(false)}
   />
   {#if quickActionsOpen && QuickActions}
     <QuickActions locale={activeLocale} searchEngine={launcher.settings.searchEngine} bind:open={quickActionsOpen} commands={quickCommands} {t} />

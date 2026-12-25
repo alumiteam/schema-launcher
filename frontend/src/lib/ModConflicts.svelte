@@ -9,6 +9,7 @@
   } from './icons';
   import { createTranslator, type Locale, type TranslationKey } from './i18n';
   import {
+    describeModConflictIssue,
     modDependencyStatus,
     type ModConflictReport,
     type ModConflictIssue,
@@ -82,43 +83,8 @@
       : ['optional', 'suggests', 'recommends'].includes(kind)
         ? 'modConflictOptional'
         : 'modConflictRequired';
-  const keys: Record<string, TranslationKey> = {
-    duplicateMod: 'modConflictDuplicate',
-    incompatibleMods: 'modConflictIncompatibility',
-    overlappingFeatures: 'modConflictOverlap',
-    missingDependency: 'modConflictDependency',
-    dependencyVersion: 'modConflictVersion',
-    recommendedDependency: 'modConflictRecommended',
-    loaderMismatch: 'modConflictLoader',
-    gameVersionMismatch: 'modConflictGameVersion',
-    unreadableMetadata: 'modConflictMetadata',
-    unsupportedConstraint: 'modConflictConstraint',
-    unverifiedCatalog: 'modConflictCatalog',
-    catalogDependency: 'modConflictCatalogDependency',
-    catalogConflict: 'modConflictIncompatibility',
-    analysisLimit: 'modConflictLimit',
-    runtimeUnknown: 'modConflictRuntime',
-    inspectionUnavailable: 'modConflictFailed',
-    loaderConfiguration: 'modConflictConfiguration',
-  };
   const describe = (issue: ModConflictIssue) =>
-    t(keys[issue.code] || 'modConflictGeneric', {
-      mods: issue.mods.length
-        ? [
-            'incompatibleMods',
-            'catalogConflict',
-            'missingDependency',
-            'dependencyVersion',
-            'recommendedDependency',
-            'catalogDependency',
-            'unsupportedConstraint',
-          ].includes(issue.code)
-          ? issue.mods[0]
-          : issue.mods.join(' + ')
-        : issue.files.join(', '),
-      dependency: issue.dependency || '',
-      constraint: issue.constraint || '',
-    });
+    describeModConflictIssue(issue, t);
 </script>
 
 <section
