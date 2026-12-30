@@ -1,9 +1,9 @@
-## Mini update
+## Schema Launcher 1.0.5
 
-Small fixes and a seasonal extra.
+Visual polish across settings and widgets, a new Horizon hero backdrop, modpack import/export, fewer mod conflict false positives, and faster pooled networking.
 
-- Horizon: the launcher now reads the new Horizon release catalog, so Horizon versions show up in the list again. The catalog is now served as a signed envelope, which the launcher unpacks; downloads are still checked against the pinned SHA-256. The previous catalog address is still tried as a fallback.
-- Mod conflict detector: Java requirements are checked against the Java selected for the instance, incompatible mods that are not installed no longer raise warnings when another jar cannot be read, version ranges that end with `-` (for example `<26.4-`) are understood, and Fabric `fabric_loader_dependencies.json` overrides are applied instead of being reported as unproven problems.
-- When the mod conflict detector finds a problem that normally stops the game from starting, Play now asks "Launch anyway?" with "Launch" and "Don't launch" instead of blocking the launch outright.
-- Falling snow from December 1 to January 15. It can be switched off in Settings > Appearance, and it turns itself off (and the option disappears) after January 15.
-- Visual fixes in settings: card titles in Appearance, spacing and card titles in Background & sounds, alignment on the About page and in the Appearance layout rows, spacing of the AI provider switch, and the scroll list in the mod conflict panel.
+- Modpack import & export: import Modrinth (`.mrpack`), CurseForge (`.zip`), or plain Schema instance archives (`.zip`) directly from the Add Instance dialog, and export any instance to Modrinth (`.mrpack`), CurseForge (`.zip`), or Schema (`.zip`) from the instance Transfer tab.
+- Horizon: added the night ravine Minecraft screenshot as the Horizon play hero background with a dark gradient scrim for crisp contrast.
+- Settings & UI polish: fixed compact-mode horizontal padding on the Refresh version catalog card, aligned the `Schema Launcher 1.0.5` footer in the settings sidebar, unified the About page shortcut cards with dark-mode-safe hovers and crisp pixelated emblem rendering, matched mod optimization rows to the tonal card style, and updated the AI provider switcher, AI chat widget, and Widget Studio to use the launcher's unified Material 3 `.material-segments.connected` style.
+- Mod conflict detector: added support for Fabric `||` version expressions, Maven/Forge/NeoForge pre-release version ranges, parseable Minecraft pre-releases, and Jar-in-Jar upgrades that satisfy positive dependencies when an older top-level jar is present.
+- Networking: reused pooled HTTP/2 keep-alive clients with `tcp_nodelay` across catalog icons, Minecraft manifest refreshes, skins, screenshots, lyrics, auto-tune, mod conflict checks, and AI web grounding; fetched Horizon `SHA256SUMS` concurrently; pre-allocated bounded metadata buffers; enabled HTTP `deflate` alongside `gzip`; raised Minecraft and import download workers to 12; and updated stale `SchemaLauncher/SchemaLauncher` User-Agent links to `alumiteam/schema-launcher`.

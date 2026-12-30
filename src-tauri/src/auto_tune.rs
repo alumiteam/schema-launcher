@@ -10,7 +10,6 @@ use crate::instance_content::{
 use crate::java::{java_version_executable, read_install_runtime_metadata, resolve_loader_java_runtime};
 use crate::launch::{recommended_auto_tune_memory, system_memory_mb};
 use crate::minecraft::CatalogLock;
-use crate::network::build_download_http_client;
 use crate::paths::{atomic_save_file, config_dir, contained_path};
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
@@ -1021,7 +1020,7 @@ pub async fn install_auto_tune_mods(
     let mut warnings = Vec::new();
 
     let (_, mods_dir) = resolve_content_directory(&request.instance_id, &request.game_directory, "mods")?;
-    let client = build_download_http_client(Duration::from_secs(15));
+    let client = crate::network::SHARED_DOWNLOAD_CLIENT.clone();
 
     for item in planned {
         if is_cancelled(&cancel_rx) {

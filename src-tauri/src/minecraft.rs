@@ -868,10 +868,9 @@ pub async fn fetch_minecraft_versions(
     catalog_lock: tauri::State<'_, Arc<CatalogLock>>,
     force: bool,
 ) -> Result<VersionCatalog, String> {
-    let client = build_download_http_client(Duration::from_secs(35));
     let (manifest, cached) = tokio::time::timeout(
         Duration::from_secs(35),
-        load_minecraft_manifest(&catalog_lock, &client, MANIFEST_URL, force),
+        load_minecraft_manifest(&catalog_lock, &crate::network::SHARED_DOWNLOAD_CLIENT, MANIFEST_URL, force),
     )
     .await
     .map_err(|_| coded_error("download.network", "could not retrieve Minecraft catalog", None))??;
@@ -3071,7 +3070,7 @@ async fn install_assets(
     download_group(
         client.clone(),
         tasks,
-        6,
+        12,
         1024 * 1024 * 1024,
         cancel_rx.clone(),
         Some(reporter.clone()),
@@ -3327,7 +3326,7 @@ async fn install_instance_inner(
     download_group(
         services.client.clone(),
         extra_downloads,
-        6,
+        12,
         1024 * 1024 * 1024,
         cancel_rx.clone(),
         Some(reporter.clone()),
@@ -3362,7 +3361,7 @@ async fn install_instance_inner(
     download_group(
         services.client.clone(),
         tasks.clone(),
-        6,
+        12,
         1024 * 1024 * 1024,
         cancel_rx.clone(),
         Some(reporter.clone()),

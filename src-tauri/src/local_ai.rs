@@ -1477,13 +1477,23 @@ async fn search_sources(
         "es" => "es",
         _ => "en",
     };
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(3))
-        .timeout(Duration::from_secs(7))
-        .user_agent(concat!("SchemaLauncher/", env!("CARGO_PKG_VERSION"), " (+https://github.com/SchemaLauncher/SchemaLauncher; MediaWiki-Client)"))
-        .build()
-        .map_err(|_| "network")?;
+    static AI_GROUNDING_CLIENT: std::sync::LazyLock<reqwest::Client> =
+        std::sync::LazyLock::new(|| {
+            reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .connect_timeout(Duration::from_secs(3))
+                .timeout(Duration::from_secs(7))
+                .pool_max_idle_per_host(8)
+                .tcp_nodelay(true)
+                .user_agent(concat!(
+                    "SchemaLauncher/",
+                    env!("CARGO_PKG_VERSION"),
+                    " (+https://github.com/alumiteam/schema-launcher; MediaWiki-Client)"
+                ))
+                .build()
+                .unwrap_or_default()
+        });
+    let client = &*AI_GROUNDING_CLIENT;
     // The opt-in search only receives the current question, with no model output or chat history.
     let question: String = question.chars().take(256).collect();
     let topic = question.to_lowercase();
@@ -1501,46 +1511,46 @@ async fn search_sources(
         "es" => "es.minecraft.wiki",
         _ => "minecraft.wiki",
     };
-    let wiki_fut = wiki_with_fallback(&client, &wikipedia, "en.wikipedia.org", "/w/api.php", &question);
-    let wikidata_fut = wikidata_search(&client, &question, language);
+    let wiki_fut = wiki_with_fallback(client, &wikipedia, "en.wikipedia.org", "/w/api.php", &question);
+    let wikidata_fut = wikidata_search(client, &question, language);
     let mc_wiki_fut = async {
         if minecraft_topic {
-            Some(wiki_with_fallback(&client, mc_wiki_host, "minecraft.wiki", "/api.php", &question).await)
+            Some(wiki_with_fallback(client, mc_wiki_host, "minecraft.wiki", "/api.php", &question).await)
         } else {
             None
         }
     };
     let modrinth_fut = async {
         if let Some((ref q, ref facets, index)) = modrinth_spec {
-            Some(modrinth_search(&client, q.as_deref(), facets, index).await)
+            Some(modrinth_search(client, q.as_deref(), facets, index).await)
         } else {
             None
         }
     };
     let mojang_fut = async {
         if version_topic {
-            Some(mojang_versions(&client).await)
+            Some(mojang_versions(client).await)
         } else {
             None
         }
     };
     let patch_notes_fut = async {
         if version_topic {
-            Some(mojang_patch_notes(&client).await)
+            Some(mojang_patch_notes(client).await)
         } else {
             None
         }
     };
     let fabric_fut = async {
         if fabric_topic {
-            Some(fabric_versions(&client).await)
+            Some(fabric_versions(client).await)
         } else {
             None
         }
     };
     let mdn_fut = async {
         if web_dev_topic && !en_terms.is_empty() {
-            Some(mdn_search(&client, &en_terms).await)
+            Some(mdn_search(client, &en_terms).await)
         } else {
             None
         }
@@ -1551,12 +1561,12 @@ async fn search_sources(
         fabric_fut, mdn_fut,
         async {
             if let Some(game) = forge_game_version(&topic) {
-                Some(forge_versions(&client, game).await)
+                Some(forge_versions(client, game).await)
             } else { None }
         },
         async {
             if topic.contains("quilt") || topic.contains("квилт") || topic.contains("квілт") {
-                Some(quilt_versions(&client).await)
+                Some(quilt_versions(client).await)
             } else { None }
         },
     );

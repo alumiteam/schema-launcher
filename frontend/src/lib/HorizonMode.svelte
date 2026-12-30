@@ -1991,11 +1991,44 @@
   }
 
   .hz-hero {
+    position: relative;
+    overflow: hidden;
     box-sizing: border-box;
-    min-height: 224px;
-    padding: clamp(20px, 2.5vw, 32px);
+    min-height: 248px;
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px solid var(--hz-rule);
     border-radius: 16px;
-    background: #101926;
+    background: #0d131d url('/branding/horizon-hero.jpg') center 68% / cover no-repeat;
+  }
+  .hz-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(10, 14, 22, 0.88) 0%,
+        rgba(10, 14, 22, 0.66) 46%,
+        rgba(10, 14, 22, 0.18) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(10, 14, 22, 0.16) 0%,
+        rgba(10, 14, 22, 0.44) 100%
+      );
+  }
+  .hz-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+  .hz-hero .hz-secondary-btn {
+    background: rgba(15, 19, 28, 0.72);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .hz-hero .hz-secondary-btn:hover:not(:disabled) {
+    background: rgba(25, 31, 44, 0.88);
+    border-color: rgba(255, 255, 255, 0.3);
   }
   .hz-hero .hz-subtitle { max-width: min(400px, 100%); color: var(--hz-ink); }
   .hz-hero .hz-eyebrow { color: var(--hz-ink-soft); }

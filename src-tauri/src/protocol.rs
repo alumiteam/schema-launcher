@@ -226,7 +226,7 @@ async fn handle_browser_proxy(
             .get(current_url.clone())
             .header(
                 "User-Agent",
-                concat!("SchemaLauncher/", env!("CARGO_PKG_VERSION"), " (+https://github.com/SchemaLauncher/SchemaLauncher; MediaWiki-Client)"),
+                concat!("SchemaLauncher/", env!("CARGO_PKG_VERSION"), " (+https://github.com/alumiteam/schema-launcher; MediaWiki-Client)"),
             )
             .header(
                 "Accept",

@@ -958,7 +958,11 @@ async fn search_lrclib(client: &reqwest::Client, pairs: &[(&str, &str)]) -> Vec<
             }
         }
     }
-    let Ok(resp) = client.get(search_url).send().await else {
+    let Ok(resp) = client
+        .get(search_url)
+        .timeout(std::time::Duration::from_secs(6))
+        .send()
+        .await else {
         return Vec::new();
     };
     if !resp.status().is_success() {
@@ -999,11 +1003,7 @@ pub async fn get_audio_lyrics(
         }
     }
 
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(6))
-        .user_agent(crate::network::USER_AGENT)
-        .build()
-        .unwrap_or_default();
+    let client = &*crate::network::SHARED_API_CLIENT;
 
     let mut chosen: Option<LrcLibEntry> = None;
 
@@ -1015,7 +1015,7 @@ pub async fn get_audio_lyrics(
                 .append_pair("artist_name", &artist)
                 .append_pair("album_name", &album)
                 .append_pair("duration", &format!("{}", duration.round() as u64));
-            if let Ok(resp) = client.get(get_url).send().await {
+            if let Ok(resp) = client.get(get_url).timeout(std::time::Duration::from_secs(6)).send().await {
                 if resp.status().is_success() {
                     if let Ok(entry) = resp.json::<LrcLibEntry>().await {
                         if entry_has_usable_content(&entry) {

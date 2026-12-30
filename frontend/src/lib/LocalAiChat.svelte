@@ -163,16 +163,16 @@
 
     {#if activePanel === 'models'}
       <div class="subpanel">
-        <div class="provider-tabs" role="tablist">
+        <div class="provider-tabs material-segments connected" role="group" aria-label={t('models')}>
           {#if ai.status.supported}
-            <button type="button" role="tab" aria-selected={providerTab === 'local'}
+            <button type="button" aria-pressed={providerTab === 'local'}
               class:active={providerTab === 'local'} onclick={() => (providerTab = 'local')}>
-              <Cpu size={13} aria-hidden="true" /><span>{t('providerLocal')}</span>
+              <Cpu size={14} aria-hidden="true" /><span>{t('providerLocal')}</span>
             </button>
           {/if}
-          <button type="button" role="tab" aria-selected={providerTab === 'api' || !ai.status.supported}
+          <button type="button" aria-pressed={providerTab === 'api' || !ai.status.supported}
             class:active={providerTab === 'api' || !ai.status.supported} onclick={() => (providerTab = 'api')}>
-            <Cloud size={13} aria-hidden="true" /><span>{t('apiTag')}</span>
+            <Cloud size={14} aria-hidden="true" /><span>{t('apiTag')}</span>
           </button>
         </div>
 
@@ -384,18 +384,20 @@
 
   .action-btn {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px;
-    background: var(--m3-primary-container); color: var(--m3-on-primary-container);
-    font: inherit; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer;
-    transition: background-color 150ms, border-color 150ms, opacity 150ms;
+    height: 36px; padding: 0 16px; border: 0; border-radius: var(--m3-shape-full, 999px);
+    background: var(--m3-secondary-container); color: var(--m3-on-secondary-container);
+    font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer;
+    transition: background-color 150ms, color 150ms, opacity 150ms;
   }
-  .action-btn:hover:not(:disabled) { opacity: 0.9; }
+  .action-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--m3-secondary-container) 82%, var(--text));
+  }
   .action-btn.subtle {
     background: transparent; color: var(--text-soft);
-    border-color: var(--m3-outline-variant, var(--border));
+    border: 1px solid var(--m3-outline-variant, var(--border));
   }
   .action-btn.subtle:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); opacity: 1;
+    background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text);
   }
   .action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .action-btn:disabled { opacity: 0.4; cursor: default; }
@@ -414,49 +416,40 @@
   strong { font-weight: 500; }
   p { margin: 0; line-height: 1.45; color: var(--text-soft); }
 
-  .subpanel { display: grid; align-content: start; gap: 8px; min-height: 0; flex: 1; overflow: auto; }
-  .provider-tabs {
-    display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px;
-    border-radius: 999px; background: var(--surface-soft);
-  }
+  .subpanel { display: grid; align-content: start; gap: 12px; min-height: 0; flex: 1; overflow: auto; }
+  .provider-tabs { margin-bottom: 4px; }
   .provider-tabs button {
-    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
-    border: 0; border-radius: 999px; background: transparent; color: var(--text-soft);
-    font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease;
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 13px; cursor: pointer;
   }
-  .provider-tabs button:hover:not(.active) { color: var(--text); }
-  .provider-tabs button.active {
-    background: var(--m3-primary-container); color: var(--m3-on-primary-container);
-  }
-  .provider-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .model-list, .chat-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .model-list li {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 8px; padding: 10px 12px;
-    border: 1px solid transparent; border-radius: 12px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 8px 12px; padding: 12px 16px;
+    border: 0; border-radius: calc(16px * var(--ui-corner-factor, 1));
     transition: background-color 150ms;
   }
-  .model-list li:not(.current-row):hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+  .model-list li:not(.current-row):not(.recommended-row):hover { background: var(--surface-soft); }
   .model-info { display: grid; min-width: 0; gap: 2px; }
-  .model-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .model-info strong { color: var(--text); }
+  .model-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+  .model-info strong { color: var(--text); font-size: 14px; font-weight: 500; }
   .hw-rec-badge {
     display: inline-flex; align-items: center;
-    padding: 2px 8px; border-radius: 999px;
-    background: var(--m3-primary-container); color: var(--m3-on-primary-container);
-    font-size: 10.5px; font-weight: 600; line-height: 1.3;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--m3-surface-container-high, var(--surface)); color: var(--text-soft);
+    font-size: 11px; font-weight: 500; line-height: 1.3;
+    font-variant-numeric: tabular-nums;
   }
   .recommended-row:not(.current-row) {
-    background: color-mix(in srgb, var(--m3-primary-container) 16%, transparent);
+    background: var(--surface-soft);
   }
   .model-actions { gap: 8px; flex-shrink: 0; }
   .selected-label { padding-inline: 4px; color: var(--muted); }
   .current-row {
     background: var(--surface-soft);
-    border-color: var(--m3-outline-variant, var(--border)) !important;
+    box-shadow: inset 0 0 0 1px var(--m3-outline-variant, var(--border));
   }
-  .model-progress { display: grid; gap: 4px; flex-basis: 100%; }
+  .model-progress { display: grid; gap: 4px; grid-column: 1 / -1; }
   .model-progress progress { width: 100%; height: 6px; accent-color: var(--accent); }
   .subpanel-note { padding-inline: 4px; }
 
