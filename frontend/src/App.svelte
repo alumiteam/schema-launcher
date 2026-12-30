@@ -2504,6 +2504,54 @@
     if (changed && configReady && !setupVisible) playUiSound('profileSwitch');
   }
 
+  async function importModpackFromFile() {
+    if (!native || downloadJobId || closingModal) return;
+    const id = crypto.randomUUID();
+    downloadJobId = id;
+    catalogJob = true;
+    downloadName = activeLocale === 'uk' ? 'Імпорт збірки' : activeLocale === 'ru' ? 'Импорт сборки' : 'Import modpack';
+    cancelRequested = false;
+    downloadProgress = {
+      instanceId: id,
+      phase: 'metadata',
+      downloadedBytes: 0,
+      totalBytes: 0,
+      completedFiles: 0,
+      totalFiles: 0,
+      percent: 0,
+    };
+    try {
+      const result = await native.ImportModpackArchive(
+        id,
+        launcher.settings.gameDirectory,
+        launcher.settings.javaPath
+      );
+      if (!result) return;
+      const installed = result.installed;
+      const next: Instance = {
+        id: installed.instanceId,
+        name: result.name,
+        description: '',
+        version: installed.version,
+        loader: installed.loader,
+        loaderVersion: installed.loaderVersion,
+        rootDirectory: installed.rootDirectory,
+        installation: installed,
+      };
+      launcher = saveInstanceWithIcon(launcher, next);
+      selectInstance(next.id);
+      closeModal();
+      await persistNow();
+      notify(t('contentInstalled'));
+    } catch (reason) {
+      notify(t(installErrorKey(reason)), true);
+    } finally {
+      downloadJobId = null;
+      downloadProgress = null;
+      catalogJob = false;
+    }
+  }
+
   async function installProject(
     project: CatalogProject,
     version: CatalogProjectVersion,
@@ -3383,6 +3431,7 @@
               oncreate={(draft, install) => saveInstance(draft, install)}
               oncancel={closeModal}
               oncatalog={(source) => { catalogSource = source; catalogKind = 'modpack'; openModal('catalog'); }}
+              onimport={importModpackFromFile}
             />
           {/snippet}
         </DeferredPanel>

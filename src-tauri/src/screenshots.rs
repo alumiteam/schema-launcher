@@ -458,11 +458,6 @@ pub async fn upload_screenshot_to_imgur(
         coded_error("screenshots.read", "could not read screenshot", Some(&e.to_string()))
     })?;
 
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(30))
-        .build()
-        .unwrap_or_default();
-
     let part = reqwest::multipart::Part::bytes(data)
         .file_name(id)
         .mime_str("image/png")
@@ -470,8 +465,9 @@ pub async fn upload_screenshot_to_imgur(
 
     let form = reqwest::multipart::Form::new().part("image", part);
 
-    let resp = client
+    let resp = crate::network::SHARED_API_CLIENT
         .post("https://api.imgur.com/3/image")
+        .timeout(std::time::Duration::from_secs(30))
         .header("Authorization", format!("Client-ID {}", client_id))
         .multipart(form)
         .send()

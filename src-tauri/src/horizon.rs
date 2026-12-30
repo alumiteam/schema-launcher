@@ -871,42 +871,80 @@ async fn load_horizon_catalog(
     .await?;
     let (entry_count, candidates) = parse_horizon_catalog(&body, want_assets)?;
 
-    let mut out = Vec::new();
+    let mut resolved_digests: Vec<Option<Result<String, String>>> = candidates
+        .iter()
+        .map(|candidate| candidate.sha256.clone().map(Ok))
+        .collect();
     let mut checksum_error = None;
-    for candidate in candidates {
-        let digest = match candidate.sha256.clone() {
-            Some(digest) => digest,
-            None => {
-                let sums_url = reqwest::Url::parse(&candidate.download_url)
-                    .and_then(|url| url.join("SHA256SUMS"))
-                    .map_err(|e| coded_error("horizon.releases", "invalid Horizon checksum URL", Some(&e)))?;
-                validate_horizon_download_url(sums_url.as_str())?;
-                let sums = match fetch_metadata_bytes_with_client(
-                    &NO_REDIRECT_HTTP_CLIENT,
-                    sums_url.as_str(),
-                    64 * 1024,
-                    "horizon.releases.net",
-                    "horizon.releases.http",
-                    "horizon.releases.meta",
-                )
-                .await
-                {
-                    Ok(sums) => sums,
-                    Err(error) => {
-                        checksum_error = Some(error);
-                        continue;
+    let mut sum_jobs = tokio::task::JoinSet::new();
+    for (idx, candidate) in candidates.iter().enumerate() {
+        if resolved_digests[idx].is_some() {
+            continue;
+        }
+        let sums_url = reqwest::Url::parse(&candidate.download_url)
+            .and_then(|url| url.join("SHA256SUMS"))
+            .map_err(|e| coded_error("horizon.releases", "invalid Horizon checksum URL", Some(&e)))?;
+        validate_horizon_download_url(sums_url.as_str())?;
+        let asset_name = candidate.asset_name.clone();
+        let url_string = sums_url.to_string();
+        sum_jobs.spawn(async move {
+            let sums = fetch_metadata_bytes_with_client(
+                &NO_REDIRECT_HTTP_CLIENT,
+                &url_string,
+                64 * 1024,
+                "horizon.releases.net",
+                "horizon.releases.http",
+                "horizon.releases.meta",
+            )
+            .await?;
+            let Some(digest) = std::str::from_utf8(&sums)
+                .ok()
+                .and_then(|sums| release_checksum(sums, &asset_name))
+            else {
+                return Err(coded_error(
+                    "horizon.releases",
+                    "missing Horizon archive checksum",
+                    None,
+                ));
+            };
+            Ok((idx, digest.to_ascii_lowercase()))
+        });
+        if sum_jobs.len() >= 8 {
+            if let Some(res) = sum_jobs.join_next().await {
+                match res {
+                    Ok(Ok((done_idx, digest))) => resolved_digests[done_idx] = Some(Ok(digest)),
+                    Ok(Err(error)) => checksum_error = Some(error),
+                    Err(join_err) => {
+                        checksum_error = Some(coded_error(
+                            "horizon.releases.net",
+                            "could not retrieve Horizon checksums",
+                            Some(&join_err),
+                        ));
                     }
-                };
-                let Some(digest) = std::str::from_utf8(&sums)
-                    .ok()
-                    .and_then(|sums| release_checksum(sums, &candidate.asset_name))
-                else {
-                    checksum_error =
-                        Some(coded_error("horizon.releases", "missing Horizon archive checksum", None));
-                    continue;
-                };
-                digest.to_ascii_lowercase()
+                }
             }
+        }
+    }
+    while let Some(res) = sum_jobs.join_next().await {
+        match res {
+            Ok(Ok((done_idx, digest))) => resolved_digests[done_idx] = Some(Ok(digest)),
+            Ok(Err(error)) => {
+                checksum_error = Some(error);
+            }
+            Err(join_err) => {
+                checksum_error = Some(coded_error(
+                    "horizon.releases.net",
+                    "could not retrieve Horizon checksums",
+                    Some(&join_err),
+                ));
+            }
+        }
+    }
+
+    let mut out = Vec::new();
+    for (candidate, digest_slot) in candidates.into_iter().zip(resolved_digests) {
+        let Some(Ok(digest)) = digest_slot else {
+            continue;
         };
 
         let nightly = candidate.tag.starts_with("nightly");

@@ -171,11 +171,10 @@
 
 <div class="ai-api-config" class:compact>
   {#if showModeToggle}
-    <div class="ai-mode-segments" role="radiogroup" aria-label={copy.sectionTitle}>
+    <div class="ai-mode-segments material-segments connected" role="group" aria-label={copy.sectionTitle}>
       <button
         type="button"
-        role="radio"
-        aria-checked={effectiveMode === 'local'}
+        aria-pressed={effectiveMode === 'local'}
         class:active={effectiveMode === 'local'}
         disabled={saving}
         onclick={() => switchMode('local')}
@@ -185,8 +184,7 @@
       </button>
       <button
         type="button"
-        role="radio"
-        aria-checked={effectiveMode === 'api'}
+        aria-pressed={effectiveMode === 'api'}
         class:active={effectiveMode === 'api'}
         disabled={saving}
         onclick={() => switchMode('api')}
@@ -355,45 +353,16 @@
   }
 
   .ai-mode-segments {
-    display: inline-flex;
-    align-self: flex-start;
     margin-top: 4px;
-    padding: 4px;
-    gap: 4px;
-    border-radius: calc(24px * var(--ui-corner-factor, 1));
-    background: var(--surface-soft);
   }
 
   .ai-mode-segments button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 36px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: calc(20px * var(--ui-corner-factor, 1));
-    background: transparent;
-    color: var(--text-soft);
     font: inherit;
     font-size: 13px;
-    font-weight: 500;
     cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease;
-  }
-
-  .ai-mode-segments button:hover:not(:disabled):not(.active) {
-    background: color-mix(in srgb, var(--text) 6%, transparent);
-    color: var(--text);
-  }
-
-  .ai-mode-segments button.active {
-    background: var(--m3-primary-container);
-    color: var(--m3-on-primary-container);
-  }
-
-  .ai-mode-segments button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .ai-api-fields {
@@ -401,9 +370,9 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px;
-    border-radius: calc(16px * var(--ui-corner-factor, 1));
+    border: 0;
+    border-radius: calc(20px * var(--ui-corner-factor, 1));
     background: var(--surface-soft);
-    border: 1px solid var(--m3-outline-variant, var(--border-soft));
   }
 
   .compact .ai-api-fields {
@@ -418,28 +387,27 @@
   }
 
   .ai-preset-pill {
-    height: 30px;
+    height: 32px;
     padding: 0 12px;
-    border: 1px solid var(--m3-outline-variant, var(--border-soft));
-    border-radius: 999px;
-    background: transparent;
+    border: 0;
+    border-radius: calc(10px * var(--ui-corner-factor, 1));
+    background: var(--surface);
     color: var(--text-soft);
     font: inherit;
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    transition: background-color 140ms ease, color 140ms ease;
   }
 
   .ai-preset-pill:hover:not(.selected) {
-    background: color-mix(in srgb, var(--text) 6%, transparent);
+    background: var(--m3-surface-container-high, var(--surface));
     color: var(--text);
   }
 
   .ai-preset-pill.selected {
-    background: var(--m3-primary-container);
-    color: var(--m3-on-primary-container);
-    border-color: transparent;
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
   }
 
   .ai-preset-pill:focus-visible {
@@ -477,10 +445,10 @@
   .ai-field input {
     width: 100%;
     box-sizing: border-box;
-    min-height: 40px;
-    padding: 8px 12px;
+    min-height: 44px;
+    padding: 10px 14px;
     border: 1px solid var(--m3-outline-variant, var(--border));
-    border-radius: calc(12px * var(--ui-corner-factor, 1));
+    border-radius: calc(14px * var(--ui-corner-factor, 1));
     background: var(--surface);
     color: var(--text);
     font: inherit;
@@ -513,11 +481,11 @@
   .ai-key-toggle {
     display: inline-grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
-    border: 1px solid var(--m3-outline-variant, var(--border));
-    border-radius: calc(10px * var(--ui-corner-factor, 1));
+    border: 0;
+    border-radius: calc(12px * var(--ui-corner-factor, 1));
     background: var(--surface);
     color: var(--muted);
     cursor: pointer;

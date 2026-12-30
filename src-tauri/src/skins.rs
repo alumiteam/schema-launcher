@@ -460,14 +460,11 @@ pub async fn get_profile_appearance(
         });
     }
 
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(15))
-        .build()
-        .unwrap_or_default();
+    let client = &*crate::network::SHARED_API_CLIENT;
 
     if provider == "elyby" {
         let endpoint = format!("https://authserver.ely.by/session/profile/{}", uuid);
-        let resp = client.get(&endpoint).send().await.map_err(|e| {
+        let resp = client.get(&endpoint).timeout(std::time::Duration::from_secs(15)).send().await.map_err(|e| {
             coded_error("skins.network", "the appearance service is unavailable", Some(&e.to_string()))
         })?;
 
@@ -670,9 +667,9 @@ pub async fn upload_profile_skin(
         );
 
     let profile_base = runtime.profile_endpoint().trim_end_matches('/');
-    let client = reqwest::Client::new();
-    let resp = client
+    let resp = crate::network::SHARED_API_CLIENT
         .post(format!("{profile_base}/skins"))
+        .timeout(std::time::Duration::from_secs(20))
         .header(AUTHORIZATION, format!("Bearer {}", launch_id.access_token))
         .multipart(form)
         .send()
@@ -699,9 +696,9 @@ pub async fn reset_profile_skin(
     let launch_id = resolve_account_identity(&runtime, &auth_state, &account_id, "").await?;
 
     let profile_base = runtime.profile_endpoint().trim_end_matches('/');
-    let client = reqwest::Client::new();
-    let resp = client
+    let resp = crate::network::SHARED_API_CLIENT
         .delete(format!("{profile_base}/skins/active"))
+        .timeout(std::time::Duration::from_secs(20))
         .header(AUTHORIZATION, format!("Bearer {}", launch_id.access_token))
         .send()
         .await
@@ -727,17 +724,19 @@ pub async fn set_profile_cape(
 ) -> Result<ProfileAppearance, String> {
     let launch_id = resolve_account_identity(&runtime, &auth_state, &account_id, "").await?;
     let profile_base = runtime.profile_endpoint().trim_end_matches('/');
-    let client = reqwest::Client::new();
+    let client = &*crate::network::SHARED_API_CLIENT;
 
     let resp = if cape_id.trim().is_empty() {
         client
             .delete(format!("{profile_base}/capes/active"))
+            .timeout(std::time::Duration::from_secs(20))
             .header(AUTHORIZATION, format!("Bearer {}", launch_id.access_token))
             .send()
             .await
     } else {
         client
             .put(format!("{profile_base}/capes/active"))
+            .timeout(std::time::Duration::from_secs(20))
             .header(AUTHORIZATION, format!("Bearer {}", launch_id.access_token))
             .json(&serde_json::json!({ "capeId": cape_id }))
             .send()

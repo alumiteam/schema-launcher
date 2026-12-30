@@ -671,6 +671,20 @@ export interface NativeApp {
     request: CatalogInstallRequest
   ): Promise<CatalogInstallResult>;
   CancelCatalogInstall(instanceId: string): Promise<void>;
+  ImportModpackArchive(
+    instanceId: string,
+    gameDirectory: string,
+    javaPath: string
+  ): Promise<{ name: string; installed: InstalledInstance } | null>;
+  ExportModpackArchive(
+    instanceId: string,
+    name: string,
+    version: string,
+    loader: string,
+    loaderVersion: string,
+    gameDirectory: string,
+    format: 'mrpack' | 'curseforge' | 'schema'
+  ): Promise<string>;
   FetchMinecraftVersions(force: boolean): Promise<MinecraftCatalog>;
   GetLoaderVersions(
     gameVersion: string,
@@ -986,6 +1000,26 @@ function createTauriNativeApp(): NativeApp {
       invoke('install_catalog_project', { request }),
     CancelCatalogInstall: (instanceId) =>
       invoke('cancel_catalog_install', { instanceId }),
+    ImportModpackArchive: (instanceId, gameDirectory, javaPath) =>
+      invoke('import_modpack_archive', { instanceId, gameDirectory, javaPath }),
+    ExportModpackArchive: (
+      instanceId,
+      name,
+      version,
+      loader,
+      loaderVersion,
+      gameDirectory,
+      format
+    ) =>
+      invoke('export_modpack_archive', {
+        instanceId,
+        name,
+        version,
+        loader,
+        loaderVersion,
+        gameDirectory,
+        format,
+      }),
     FetchMinecraftVersions: (force) =>
       invoke('fetch_minecraft_versions', { force }),
     GetLoaderVersions: (gameVersion, loader) =>

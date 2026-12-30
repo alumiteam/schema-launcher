@@ -348,6 +348,8 @@ pub fn run() {
             catalog::fetch_schema_preset,
             catalog::install_catalog_project,
             catalog::cancel_catalog_install,
+            catalog::import_modpack_archive,
+            catalog::export_modpack_archive,
             instance_content::list_instance_content,
             instance_content::set_instance_content_enabled,
             instance_content::remove_instance_content,

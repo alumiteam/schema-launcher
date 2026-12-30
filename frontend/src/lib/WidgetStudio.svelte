@@ -241,7 +241,7 @@
   <div class="studio-split">
     <section class="studio-pane studio-editor-pane">
       <div class="studio-pane-top">
-        <div class="studio-segmented" role="group" aria-label={copy.heading}>
+        <div class="studio-segmented material-segments connected" role="group" aria-label={copy.heading}>
           <button
             type="button"
             class="studio-seg-btn"
@@ -398,7 +398,7 @@
         <span class="studio-pane-label">{copy.previewLabel}</span>
 
         <div class="studio-control-groups">
-          <div class="studio-segmented" role="group" aria-label={copy.widthLabel}>
+          <div class="studio-segmented material-segments connected" role="group" aria-label={copy.widthLabel}>
             {#each [340, 420, 560] as widthOpt (widthOpt)}
               <button
                 type="button"
@@ -412,7 +412,7 @@
             {/each}
           </div>
 
-          <div class="studio-segmented" role="group" aria-label={copy.themeSync}>
+          <div class="studio-segmented material-segments connected" role="group" aria-label={copy.themeSync}>
             <button
               type="button"
               class="studio-seg-btn compact"
@@ -515,7 +515,7 @@
     padding: 16px 20px 20px;
     box-sizing: border-box;
     color: var(--text);
-    background: var(--m3-surface-container-low, var(--surface));
+    background: var(--page);
   }
   .widget-studio.standalone {
     padding: 12px 20px 20px;
@@ -526,7 +526,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     flex-shrink: 0;
   }
   .studio-title-group {
@@ -535,18 +535,18 @@
   .studio-title-line {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .studio-title-group h2 {
     margin: 0;
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.3px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     color: var(--text);
   }
   .studio-title-group p {
-    margin: 3px 0 0;
+    margin: 2px 0 0;
     font-size: 12px;
     color: var(--muted);
   }
@@ -554,7 +554,7 @@
   .studio-header-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
   }
   .studio-primary-btn {
@@ -562,14 +562,14 @@
     align-items: center;
     gap: 6px;
     height: 40px;
-    padding: 0 18px;
+    padding: 0 20px;
     border: 0;
-    border-radius: var(--m3-shape-small, 12px);
+    border-radius: var(--m3-shape-full, 999px);
     background: var(--accent);
     color: var(--accent-contrast, #ffffff);
     font: inherit;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     box-shadow: none;
     transition: background-color 140ms ease, opacity 140ms ease;
@@ -593,10 +593,11 @@
     justify-content: center;
     cursor: pointer;
     box-shadow: none;
+    transition: background-color 140ms ease, color 140ms ease;
   }
   .studio-close-btn:hover {
-    background: var(--m3-primary-container, var(--accent-soft));
-    color: var(--m3-on-primary-container, var(--text));
+    background: var(--m3-surface-container-high, var(--surface));
+    color: var(--text);
   }
 
   .studio-split {
@@ -613,8 +614,8 @@
     min-width: 0;
     min-height: 0;
     padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--m3-shape-medium, 20px);
+    border: 0;
+    border-radius: calc(20px * var(--ui-corner-factor, 1));
     background: var(--surface);
     box-shadow: none;
   }
@@ -629,7 +630,7 @@
   }
   .studio-pane-label {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-soft);
     padding-left: 4px;
   }
@@ -637,46 +638,31 @@
   .studio-segmented {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border: 0;
-    border-radius: var(--m3-shape-medium, 20px);
-    background: var(--surface-soft);
   }
   .studio-seg-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: var(--m3-shape-small, 12px);
-    background: transparent;
-    color: var(--text-soft);
+    min-height: 32px;
+    padding: 0 12px;
     font: inherit;
-    font-size: 12.5px;
-    font-weight: 550;
+    font-size: 12px;
+    font-weight: 500;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    box-shadow: none;
   }
   .studio-seg-btn.compact {
-    height: 28px;
+    min-height: 30px;
     padding: 0 10px;
     font-size: 12px;
-  }
-  .studio-seg-btn.active {
-    background: var(--m3-primary-container, var(--accent-soft));
-    color: var(--m3-on-primary-container, var(--accent-dark));
-    font-weight: 600;
   }
 
   .studio-toolbar-actions,
   .studio-control-groups {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .sr-only-input {
@@ -690,34 +676,38 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 34px;
-    padding: 0 13px;
+    height: 32px;
+    padding: 0 12px;
     border: 0;
-    border-radius: var(--m3-shape-small, 12px);
+    border-radius: var(--m3-shape-full, 999px);
     background: var(--surface-soft);
-    color: var(--text);
+    color: var(--text-soft);
     font: inherit;
     font-size: 12px;
-    font-weight: 550;
+    font-weight: 500;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow: none;
+    transition: background-color 140ms ease, color 140ms ease;
   }
   .studio-tonal-btn.compact {
-    height: 30px;
-    padding: 0 11px;
+    height: 28px;
+    padding: 0 10px;
   }
-  .studio-tonal-btn:hover,
+  .studio-tonal-btn:hover {
+    background: var(--m3-surface-container-high, var(--surface));
+    color: var(--text);
+  }
   .studio-tonal-btn.active {
-    background: var(--m3-primary-container, var(--accent-soft));
-    color: var(--m3-on-primary-container, var(--accent-dark));
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
   }
 
   .studio-examples-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
     flex-shrink: 0;
   }
@@ -735,10 +725,10 @@
     width: 100%;
     box-sizing: border-box;
     resize: none;
-    padding: 14px 16px;
-    border: 1px solid var(--border-soft);
-    border-radius: var(--m3-shape-small, 12px);
-    background: var(--m3-surface-container-lowest, var(--surface));
+    padding: 16px;
+    border: 0;
+    border-radius: calc(16px * var(--ui-corner-factor, 1));
+    background: var(--m3-surface-container-lowest, var(--page));
     color: var(--text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12.5px;
@@ -754,7 +744,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     padding: 0 4px;
     font-size: 12px;
     flex-shrink: 0;
@@ -767,7 +757,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 600;
+    font-weight: 500;
   }
   .studio-status.valid {
     color: var(--accent-dark, var(--accent));
@@ -788,12 +778,12 @@
     overflow: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .studio-doc-card {
-    padding: 14px 16px;
-    border-radius: var(--m3-shape-small, 12px);
-    background: var(--m3-surface-container-lowest, var(--surface));
+    padding: 16px;
+    border-radius: calc(16px * var(--ui-corner-factor, 1));
+    background: var(--surface-soft);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -802,19 +792,19 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
   .studio-doc-head > div {
     min-width: 0;
   }
   .studio-doc-head h3 {
     margin: 0;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--text);
   }
   .studio-doc-head p {
-    margin: 3px 0 0;
+    margin: 4px 0 0;
     font-size: 12px;
     color: var(--muted);
   }
@@ -834,9 +824,9 @@
   }
   .studio-doc-pre {
     margin: 0;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--m3-surface-container-low, var(--surface-soft));
+    padding: 12px;
+    border-radius: calc(12px * var(--ui-corner-factor, 1));
+    background: var(--m3-surface-container-lowest, var(--page));
     color: var(--text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11.5px;
@@ -847,20 +837,20 @@
   .studio-launcher-canvas {
     flex: 1 1 auto;
     min-height: 160px;
-    border: 1px solid var(--border-soft);
-    border-radius: var(--m3-shape-small, 12px);
+    border: 0;
+    border-radius: calc(16px * var(--ui-corner-factor, 1));
     background: var(--page);
     color: var(--text);
-    padding: 16px 12px;
+    padding: 20px 16px;
     overflow: auto;
     box-sizing: border-box;
   }
   .studio-preview-window {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--border);
-    border-radius: var(--m3-shape-medium, 20px);
-    background: var(--surface-soft);
+    border: 0;
+    border-radius: calc(20px * var(--ui-corner-factor, 1));
+    background: var(--surface);
     box-shadow: none;
     overflow: hidden;
     margin-inline: auto;
@@ -868,13 +858,13 @@
   .studio-preview-window .workspace-window-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border-soft);
-    background: var(--surface);
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 0;
+    background: transparent;
     color: var(--text-soft);
-    font-size: 15px;
+    font-size: 14px;
   }
   .studio-preview-window .workspace-window-title {
     flex: 1 1 auto;
@@ -882,7 +872,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text);
   }
   .studio-window-action {
@@ -890,19 +880,20 @@
     height: 32px;
     border-radius: 50%;
     border: 0;
-    background: var(--surface-soft);
-    color: var(--text-soft);
+    background: transparent;
+    color: var(--muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
   }
   .studio-window-action:hover {
-    background: var(--m3-primary-container, var(--accent-soft));
-    color: var(--m3-on-primary-container, var(--accent-dark));
+    background: var(--surface-soft);
+    color: var(--text);
   }
   .studio-preview-body {
-    padding: 0 6px 6px;
+    padding: 0 12px 12px;
   }
 
   @media (max-width: 760px) {

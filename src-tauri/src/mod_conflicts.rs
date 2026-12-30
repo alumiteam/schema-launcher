@@ -3,7 +3,7 @@ use crate::downloads::{download_verified_file, is_cancelled, DownloadSpec, Insta
 use crate::error::coded_error;
 use crate::instance_content::{resolve_content_directory, MAX_INSTANCE_CONTENT_BYTES};
 use crate::minecraft::{CatalogLock, InstallRecord};
-use crate::network::{build_download_http_client, USER_AGENT};
+use crate::network::USER_AGENT;
 use crate::paths::contained_path;
 use crate::zip_safety::{open_bounded_zip, preflight_zip_index, MAX_ARCHIVE_INDEX_BYTES};
 use chrono::Utc;
@@ -17,7 +17,6 @@ use std::fs::{self, File};
 use std::io::{Cursor, Read, Seek};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 use zip::ZipArchive;
 
@@ -509,8 +508,25 @@ fn conflict_predicate(version: &str, raw: &str, style: ConstraintStyle) -> (bool
     if predicate == "*" || predicate.is_empty() {
         return (true, true);
     }
-    if predicate.contains("||") || predicate.contains(',') {
+    if predicate.contains(',') {
         return (false, false);
+    }
+    if predicate.contains("||") {
+        let mut known = true;
+        let mut any = false;
+        for branch in predicate.split("||") {
+            let trimmed = branch.trim();
+            if trimmed.is_empty() {
+                return (false, false);
+            }
+            let (matched, valid) = conflict_predicate(version, trimmed, style);
+            if valid && matched {
+                return (true, true);
+            }
+            any = any || matched;
+            known = known && valid;
+        }
+        return (any, known);
     }
     let parts: Vec<&str> = predicate.split_whitespace().collect();
     if (style == ConstraintStyle::Quilt && parts.len() != 1) || parts.len() > 16 {
@@ -538,9 +554,6 @@ fn conflict_maven_range(version: &str, raw_range: &str) -> (bool, bool) {
     let Some(actual) = parse_conflict_version(version) else {
         return (false, false);
     };
-    if !actual.pre.is_empty() {
-        return (false, false);
-    }
     let mut known = true;
     while !range_val.is_empty() {
         let Some(end) = range_val.find([']', ')']) else {
@@ -556,10 +569,10 @@ fn conflict_maven_range(version: &str, raw_range: &str) -> (bool, bool) {
                 return (false, false);
             }
             match parse_conflict_version(body.trim()) {
-                Some(wanted) if wanted.pre.is_empty() => {
+                Some(wanted) => {
                     matched = compare_conflict_versions(&actual, &wanted) == 0;
                 }
-                _ => {
+                None => {
                     valid_interval = false;
                     matched = false;
                 }
@@ -571,7 +584,7 @@ fn conflict_maven_range(version: &str, raw_range: &str) -> (bool, bool) {
                     continue;
                 }
                 match parse_conflict_version(bound) {
-                    Some(wanted) if wanted.pre.is_empty() => {
+                    Some(wanted) => {
                         let cmp = compare_conflict_versions(&actual, &wanted);
                         if (idx == 0 && (cmp < 0 || (cmp == 0 && interval.starts_with('('))))
                             || (idx == 1 && (cmp > 0 || (cmp == 0 && interval.ends_with(')'))))
@@ -579,7 +592,7 @@ fn conflict_maven_range(version: &str, raw_range: &str) -> (bool, bool) {
                             matched = false;
                         }
                     }
-                    _ => {
+                    None => {
                         valid_interval = false;
                     }
                 }
@@ -1741,6 +1754,7 @@ impl ConflictScan {
             return (false, false, !self.identity_incomplete);
         };
         if dep.id == "minecraft"
+            && parse_conflict_version(&self.ctx.mc_version).is_none()
             && self
                 .ctx
                 .mc_version
@@ -1749,6 +1763,7 @@ impl ConflictScan {
         {
             return (true, false, false);
         }
+        let is_negative = matches!(dep.kind.as_str(), "breaks" | "conflicts");
         let direct: Vec<&RawModInfo> = all_candidates.iter().filter(|c| !c.embedded).collect();
         let candidates: Vec<&RawModInfo> = if direct.is_empty() {
             all_candidates.iter().collect()
@@ -1763,6 +1778,15 @@ impl ConflictScan {
             }
             if !valid {
                 known = false;
+            }
+        }
+        if !is_negative && all_candidates.len() > 1 {
+            // Fabric Loader resolves across top-level and embedded (JiJ) jars and picks the highest match.
+            for c in all_candidates.iter().filter(|c| c.embedded) {
+                let (matched, valid) = version_matches(&c.version, &dep.version, dep.style, 0);
+                if valid && matched {
+                    return (true, true, true);
+                }
             }
         }
         (true, false, known)
@@ -2284,7 +2308,7 @@ async fn update_instance_mods_internal(
         emit_progress("checking", idx + 1, total, fname);
     }
 
-    let client = build_download_http_client(Duration::from_secs(30));
+    let client = crate::network::SHARED_DOWNLOAD_CLIENT.clone();
     let hashes: Vec<String> = hash_map.keys().cloned().collect();
 
     // Query Modrinth /version_files/update
@@ -2835,6 +2859,33 @@ mod tests {
         assert!(outside.blocking);
         assert!(outside.issues.iter().any(|i| i.code == "dependencyVersion"));
 
+        let _ = fs::remove_dir_all(&inst);
+    }
+
+    #[test]
+    fn or_predicates_maven_prereleases_and_jij_upgrades_do_not_false_positive() {
+        assert_eq!(conflict_predicate("1.21.8", ">=1.21 <=1.21.4 || 1.21.8", ConstraintStyle::Fabric), (true, true));
+        assert_eq!(conflict_predicate("1.21.5", ">=1.21 <=1.21.4 || 1.21.8", ConstraintStyle::Fabric), (false, true));
+        assert_eq!(conflict_maven_range("2.1.0-beta.3", "[2.0,3.0)"), (true, true));
+        assert_eq!(conflict_maven_range("1.9.0-alpha.1", "[2.0,3.0)"), (false, true));
+
+        let inst = temp_test_dir("jij-upgrade");
+        let mods = inst.join("mods");
+        fs::create_dir_all(&mods).unwrap();
+        fs::write(
+            mods.join("lib-old.jar"),
+            make_zip_bytes(&[("fabric.mod.json", br#"{"id":"shared_lib","version":"1.0.0"}"#)]),
+        ).unwrap();
+        let embedded = make_zip_bytes(&[("fabric.mod.json", br#"{"id":"shared_lib","version":"1.5.0"}"#)]);
+        fs::write(
+            mods.join("app.jar"),
+            make_zip_bytes(&[
+                ("fabric.mod.json", br#"{"id":"app_mod","version":"1.0.0","depends":{"shared_lib":">=1.4.0"},"jars":[{"file":"META-INF/jars/shared_lib.jar"}]}"#),
+                ("META-INF/jars/shared_lib.jar", &embedded),
+            ]),
+        ).unwrap();
+        let report = analyze_mod_conflicts_with_context("test", Some(&inst), &mods, fabric_ctx("1.21.4", 21)).unwrap();
+        assert!(!report.blocking, "{:?}", report.issues);
         let _ = fs::remove_dir_all(&inst);
     }
 }

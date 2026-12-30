@@ -1316,8 +1316,21 @@
 #app > .app-shell.compact .settings-intro h3 {
   font-size: calc(22px + var(--ui-text-offset, 0px));
 }
-#app > .app-shell.compact .settings-section {
+#app > .app-shell.compact .settings-section:not(.catalog-card) {
   padding: 12px 0;
+}
+#app > .app-shell.compact .settings-section.catalog-card {
+  padding: 12px 16px;
+}
+#app > .app-shell .settings-sidebar-bottom {
+  align-items: center;
+  font-size: calc(12px + var(--ui-text-offset, 0px));
+  line-height: 1.25;
+}
+#app > .app-shell .settings-sidebar-bottom small {
+  font-size: inherit;
+  line-height: inherit;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 700px) {
   #app > .app-shell.compact {
@@ -1478,8 +1491,10 @@
   .restore-review,
   .auto-tune-panel article,
   .auto-tune-panel .gpu-adapters > div,
+  .auto-tune-panel .tune-mods > div,
   .auto-tune-panel .profile-summary strong,
   .about-shortcuts button,
+  .about-link-card,
   .about-preview-note,
   .microsoft-login .signed-profile,
   .microsoft-login .device-code

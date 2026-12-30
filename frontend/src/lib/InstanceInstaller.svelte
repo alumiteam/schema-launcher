@@ -34,6 +34,7 @@
     oncreate,
     oncancel,
     oncatalog,
+    onimport,
     busy = false,
     error = '',
     existing,
@@ -47,6 +48,7 @@
     oncreate: (draft: InstallerDraft, install: boolean) => void | Promise<void>;
     oncancel: () => void;
     oncatalog?: (source: CatalogSource) => void;
+    onimport?: () => void | Promise<void>;
     busy?: boolean;
     error?: string;
     existing?: Pick<Instance, 'version' | 'loader' | 'loaderVersion'>;
@@ -347,6 +349,17 @@
               {source === 'modrinth' ? 'Modrinth' : 'CurseForge'}<ArrowRight size={16} />
             </button>
           {/each}
+          {#if onimport && native}
+            <button type="button" disabled={busy} onclick={() => onimport?.()}>
+              <ArrowDownToLine size={20} />
+              {locale === 'ru'
+                ? 'Импорт (.mrpack / .zip)'
+                : locale === 'uk'
+                  ? 'Імпорт (.mrpack / .zip)'
+                  : 'Import (.mrpack / .zip)'}
+              <ArrowRight size={16} />
+            </button>
+          {/if}
         </div>
       </section>
     {/if}

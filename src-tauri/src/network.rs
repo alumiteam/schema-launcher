@@ -13,11 +13,29 @@ use url::Url;
 
 pub const USER_AGENT: &str = concat!("SchemaLauncher/", env!("CARGO_PKG_VERSION"));
 
-pub(crate) static NO_REDIRECT_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+fn tuned_client_builder(timeout: Duration) -> reqwest::ClientBuilder {
     reqwest::Client::builder()
+        .timeout(timeout)
+        .connect_timeout(Duration::from_secs(10))
+        .pool_max_idle_per_host(16)
+        .pool_idle_timeout(Duration::from_secs(90))
+        .tcp_nodelay(true)
+        .http2_adaptive_window(true)
         .user_agent(USER_AGENT)
-        .timeout(Duration::from_secs(15))
+}
+
+pub(crate) static NO_REDIRECT_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+    tuned_client_builder(Duration::from_secs(15))
         .redirect(Policy::none())
+        .build()
+        .unwrap_or_default()
+});
+
+pub(crate) static SHARED_DOWNLOAD_CLIENT: LazyLock<reqwest::Client> =
+    LazyLock::new(|| build_download_http_client(Duration::from_secs(35)));
+
+pub(crate) static SHARED_API_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+    tuned_client_builder(Duration::from_secs(30))
         .build()
         .unwrap_or_default()
 });
@@ -67,11 +85,8 @@ pub fn build_download_http_client(timeout: Duration) -> reqwest::Client {
         }
         attempt.follow()
     });
-    reqwest::Client::builder()
-        .timeout(timeout)
-        .connect_timeout(Duration::from_secs(10))
+    tuned_client_builder(timeout)
         .redirect(policy)
-        .user_agent(USER_AGENT)
         .build()
         .unwrap_or_default()
 }
@@ -87,21 +102,15 @@ where
         }
         attempt.follow()
     });
-    reqwest::Client::builder()
-        .timeout(timeout)
-        .connect_timeout(Duration::from_secs(10))
+    tuned_client_builder(timeout)
         .redirect(policy)
-        .user_agent(USER_AGENT)
         .build()
         .unwrap_or_default()
 }
 
 pub fn build_auth_http_client() -> reqwest::Client {
-    reqwest::Client::builder()
-        .timeout(Duration::from_secs(25))
-        .connect_timeout(Duration::from_secs(10))
+    tuned_client_builder(Duration::from_secs(25))
         .redirect(Policy::none())
-        .user_agent(USER_AGENT)
         .build()
         .unwrap_or_default()
 }
@@ -146,7 +155,9 @@ pub async fn read_limited_body(
             return Err(ReadLimitError::TooLarge);
         }
     }
-    let mut out = Vec::new();
+    let mut out = response
+        .content_length()
+        .map_or_else(Vec::new, |len| Vec::with_capacity((len as usize).min(limit).min(8 * 1024 * 1024)));
     while let Some(chunk) = response
         .chunk()
         .await

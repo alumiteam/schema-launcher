@@ -25,6 +25,65 @@
   let checking = $state(false);
   let error = $state('');
   let preview = $state<{ request: InstallRequest; report: ModpackTransferReport }>();
+  let exportFormat = $state<'mrpack' | 'curseforge' | 'schema'>('mrpack');
+  let exporting = $state(false);
+  let exportMessage = $state('');
+  let exportError = $state('');
+
+  const exportCopy = $derived(
+    locale === 'uk'
+      ? {
+          title: 'Експорт збірки',
+          help: 'Зберегти поточну збірку у форматі Modrinth, CurseForge або звичайного архіву Schema.',
+          button: 'Експортувати',
+          busy: 'Експорт…',
+          done: 'Збережено:',
+          failed: 'Не вдалося експортувати збірку.',
+          schema: 'Schema (.zip)',
+        }
+      : locale === 'ru'
+        ? {
+            title: 'Экспорт сборки',
+            help: 'Сохранить текущую сборку в формате Modrinth, CurseForge или обычного архива Schema.',
+            button: 'Экспортировать',
+            busy: 'Экспорт…',
+            done: 'Сохранено:',
+            failed: 'Не удалось экспортировать сборку.',
+            schema: 'Schema (.zip)',
+          }
+        : {
+            title: 'Export modpack',
+            help: 'Save this instance as a Modrinth pack, CurseForge pack, or a plain Schema archive.',
+            button: 'Export',
+            busy: 'Exporting…',
+            done: 'Saved:',
+            failed: 'Could not export the instance.',
+            schema: 'Schema (.zip)',
+          }
+  );
+
+  async function runExport() {
+    if (exporting || busy) return;
+    exporting = true;
+    exportMessage = '';
+    exportError = '';
+    try {
+      const savedPath = await native.ExportModpackArchive(
+        instance.id,
+        instance.name,
+        instance.version,
+        instance.loader,
+        instance.loaderVersion ?? '',
+        getInstanceRoot(instance, settings.gameDirectory),
+        exportFormat
+      );
+      if (savedPath) exportMessage = `${exportCopy.done} ${savedPath}`;
+    } catch {
+      exportError = exportCopy.failed;
+    } finally {
+      exporting = false;
+    }
+  }
   const versionOptions = $derived(versions.map((value) => ({ value, label: value })));
   const loaderOptions = LOADERS.map((value) => ({ value, label: value }));
   const id = $props.id();
@@ -166,6 +225,40 @@
       </button>
     </div>
   {/if}
+
+  <section class="export-card" aria-label={exportCopy.title}>
+    <h3>{exportCopy.title}</h3>
+    <p>{exportCopy.help}</p>
+    <div class="export-controls">
+      <div class="material-segments connected" role="group" aria-label={exportCopy.title}>
+        <button
+          type="button"
+          aria-pressed={exportFormat === 'mrpack'}
+          onclick={() => (exportFormat = 'mrpack')}
+        >Modrinth (.mrpack)</button>
+        <button
+          type="button"
+          aria-pressed={exportFormat === 'curseforge'}
+          onclick={() => (exportFormat = 'curseforge')}
+        >CurseForge (.zip)</button>
+        <button
+          type="button"
+          aria-pressed={exportFormat === 'schema'}
+          onclick={() => (exportFormat = 'schema')}
+        >{exportCopy.schema}</button>
+      </div>
+      <button
+        type="button"
+        class="secondary-button"
+        disabled={exporting || busy}
+        onclick={() => void runExport()}
+      >
+        {exporting ? exportCopy.busy : exportCopy.button}
+      </button>
+    </div>
+    {#if exportMessage}<p class="export-status" role="status">{exportMessage}</p>{/if}
+    {#if exportError}<p class="transfer-alert" role="alert"><TriangleAlert size={16} aria-hidden="true" />{exportError}</p>{/if}
+  </section>
 </div>
 
 <style>
@@ -219,6 +312,25 @@
   .mod-details, .mod-status { display: grid; gap: 4px; }
   li .mod-status strong { color: var(--status-color, var(--text-soft)); }
   li span { font-size: .875rem; }
+  .export-card {
+    display: grid;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 20px;
+    border-radius: calc(20px * var(--ui-corner-factor, 1));
+    background: var(--surface-soft);
+  }
+  .export-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .export-status {
+    font-size: 12px;
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+  }
   @media (max-width: 760px) {
     li { grid-template-columns: 16px minmax(0, 1fr); }
     .mod-status { grid-column: 2; }

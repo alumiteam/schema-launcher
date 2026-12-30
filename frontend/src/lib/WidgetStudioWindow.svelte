@@ -103,6 +103,7 @@
     width: 100%;
     height: 100dvh;
     overflow: hidden;
+    background: var(--page);
   }
   .studio-window-main {
     flex: 1 1 auto;

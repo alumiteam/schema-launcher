@@ -149,7 +149,7 @@
     display: grid;
     gap: 16px;
     padding: 24px;
-    border-radius: 24px;
+    border-radius: calc(20px * var(--ui-corner-factor, 1));
     background: var(--surface-soft);
   }
   .about-product {
@@ -158,7 +158,12 @@
     gap: 16px;
     min-width: 0;
   }
-  .about-emblem img { display: block; width: 56px; height: 56px; }
+  .about-emblem img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    image-rendering: pixelated;
+  }
   .about-product h3 {
     margin: 0;
     color: var(--text);
@@ -197,12 +202,15 @@
     gap: 12px;
     min-height: 56px;
     padding: 12px 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
+    border: 0;
+    border-radius: calc(20px * var(--ui-corner-factor, 1));
+    background: var(--surface-soft);
     color: var(--muted);
     text-align: left;
     text-decoration: none;
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease);
   }
   .about-shortcuts button span,
   .about-link-card span {
@@ -230,9 +238,8 @@
   }
   .about-shortcuts button:hover,
   .about-link-card:not(:disabled):hover {
-    border-color: var(--accent-border);
-    background: var(--accent-light);
-    color: var(--accent-dark);
+    background: var(--m3-surface-container-high, var(--accent-light));
+    color: var(--text);
   }
   .about-link-card:disabled {
     opacity: 0.72;

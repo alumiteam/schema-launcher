@@ -586,9 +586,9 @@ pub async fn get_catalog_icon_impl(address: &str) -> Result<String, String> {
         }
     }
 
-    let client = build_download_http_client(Duration::from_secs(10));
-    let response = client
+    let response = crate::network::SHARED_DOWNLOAD_CLIENT
         .get(url)
+        .timeout(Duration::from_secs(10))
         .header(ACCEPT, "image/png, image/jpeg, image/webp")
         .send()
         .await
@@ -1835,6 +1835,597 @@ async fn install_catalog_project_internal(
     }
 
     Err(coded_error("catalog.kind", "unsupported catalog kind", None))
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedModpackResult {
+    pub name: String,
+    pub installed: InstalledInstance,
+}
+
+fn copy_dir_to_zip(
+    zip: &mut zip::ZipWriter<File>,
+    options: zip::write::SimpleFileOptions,
+    base: &Path,
+    dir: &Path,
+    prefix: &str,
+    skip_files: &std::collections::HashSet<String>,
+) -> Result<(), String> {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Ok(());
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if meta.file_type().is_symlink() {
+            continue;
+        }
+        if meta.is_dir() {
+            copy_dir_to_zip(zip, options, base, &path, prefix, skip_files)?;
+        } else if meta.is_file() {
+            let Ok(rel) = path.strip_prefix(base) else {
+                continue;
+            };
+            let rel_str = rel.to_string_lossy().replace('\\', "/");
+            if skip_files.contains(&rel_str) {
+                continue;
+            }
+            let entry_name = if prefix.is_empty() {
+                rel_str
+            } else {
+                format!("{prefix}/{rel_str}")
+            };
+            let mut file = File::open(&path)
+                .map_err(|e| coded_error("catalog.write", "could not read instance file for export", Some(&e)))?;
+            zip.start_file(&entry_name, options)
+                .map_err(|e| coded_error("catalog.write", "could not write zip entry", Some(&e)))?;
+            std::io::copy(&mut file, zip)
+                .map_err(|e| coded_error("catalog.write", "could not copy file into archive", Some(&e)))?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub async fn export_modpack_archive(
+    app: AppHandle,
+    instance_id: String,
+    name: String,
+    version: String,
+    loader: String,
+    loader_version: String,
+    game_directory: String,
+    format: String,
+) -> Result<String, String> {
+    let fmt = match format.trim().to_ascii_lowercase().as_str() {
+        "mrpack" | "modrinth" => "mrpack",
+        "curseforge" | "cf" => "curseforge",
+        "schema" | "zip" => "schema",
+        _ => return Err(coded_error("catalog.packFormat", "unsupported export format", None)),
+    };
+    let root = installation_root(&game_directory)?;
+    let inst_dir = contained_path(&root, &format!("instances/{instance_id}"))?;
+    if !inst_dir.exists() {
+        return Err(coded_error("catalog.notFound", "instance directory does not exist", None));
+    }
+
+    let safe_file = name
+        .chars()
+        .map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.') { c } else { '_' })
+        .collect::<String>()
+        .trim()
+        .to_string();
+    let base_name = if safe_file.is_empty() { instance_id.clone() } else { safe_file };
+    let ext = if fmt == "mrpack" { "mrpack" } else { "zip" };
+    let file_name = format!("{base_name}.{ext}");
+
+    let mut dialog = rfd::AsyncFileDialog::new()
+        .set_title("Export modpack")
+        .set_file_name(&file_name)
+        .add_filter(
+            if fmt == "mrpack" { "Modrinth Modpack" } else { "Modpack ZIP" },
+            &[ext],
+        );
+    if let Some(window) = tauri::Manager::get_webview_window(&app, "main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let picked = dialog.save_file().await;
+    let Some(handle) = picked else {
+        return Ok(String::new());
+    };
+    let out_path = handle.path().to_path_buf();
+
+    let out_file = File::create(&out_path)
+        .map_err(|e| coded_error("catalog.write", "could not create export archive", Some(&e)))?;
+    let mut zip = zip::ZipWriter::new(out_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+
+    let mut skip_files = std::collections::HashSet::new();
+    let loader_lower = loader.to_ascii_lowercase();
+    let prefix = if fmt == "schema" { "" } else { "overrides" };
+
+    if fmt == "mrpack" {
+        let mut deps = serde_json::Map::new();
+        deps.insert("minecraft".to_string(), Value::String(version.clone()));
+        if !loader_version.is_empty() {
+            match loader_lower.as_str() {
+                "fabric" => { deps.insert("fabric-loader".to_string(), Value::String(loader_version.clone())); }
+                "quilt" => { deps.insert("quilt-loader".to_string(), Value::String(loader_version.clone())); }
+                "forge" => { deps.insert("forge".to_string(), Value::String(loader_version.clone())); }
+                "neoforge" => { deps.insert("neoforge".to_string(), Value::String(loader_version.clone())); }
+                _ => {}
+            }
+        }
+        let mut files = Vec::new();
+        if let Ok(registry) = load_catalog_registry(&inst_dir) {
+            for m in registry.mods {
+                let rel = format!("mods/{}", m.file.name);
+                if inst_dir.join(&rel).is_file() && !m.file.url.is_empty() && !m.file.sha1.is_empty() {
+                    let mut hashes = serde_json::Map::new();
+                    hashes.insert("sha1".to_string(), Value::String(m.file.sha1));
+                    if !m.file.sha512.is_empty() {
+                        hashes.insert("sha512".to_string(), Value::String(m.file.sha512));
+                    }
+                    files.push(serde_json::json!({
+                        "path": rel,
+                        "hashes": hashes,
+                        "env": { "client": "required", "server": "required" },
+                        "downloads": [m.file.url],
+                        "fileSize": m.file.size.max(0),
+                    }));
+                    skip_files.insert(rel);
+                }
+            }
+        }
+        let index = serde_json::json!({
+            "formatVersion": 1,
+            "game": "minecraft",
+            "versionId": "1.0.0",
+            "name": name,
+            "dependencies": deps,
+            "files": files,
+        });
+        let bytes = serde_json::to_vec_pretty(&index)
+            .map_err(|e| coded_error("catalog.write", "could not serialize modrinth index", Some(&e)))?;
+        zip.start_file("modrinth.index.json", options)
+            .map_err(|e| coded_error("catalog.write", "could not write modrinth.index.json", Some(&e)))?;
+        std::io::Write::write_all(&mut zip, &bytes)
+            .map_err(|e| coded_error("catalog.write", "could not write modrinth.index.json", Some(&e)))?;
+    } else if fmt == "curseforge" {
+        let mut mod_loaders = Vec::new();
+        if loader_lower != "vanilla" && !loader_version.is_empty() {
+            mod_loaders.push(serde_json::json!({
+                "id": format!("{loader_lower}-{loader_version}"),
+                "primary": true,
+            }));
+        }
+        let manifest = serde_json::json!({
+            "minecraft": {
+                "version": version,
+                "modLoaders": mod_loaders,
+            },
+            "manifestType": "minecraftModpack",
+            "manifestVersion": 1,
+            "name": name,
+            "version": "1.0.0",
+            "author": "",
+            "files": [],
+            "overrides": "overrides",
+        });
+        let bytes = serde_json::to_vec_pretty(&manifest)
+            .map_err(|e| coded_error("catalog.write", "could not serialize CurseForge manifest", Some(&e)))?;
+        zip.start_file("manifest.json", options)
+            .map_err(|e| coded_error("catalog.write", "could not write manifest.json", Some(&e)))?;
+        std::io::Write::write_all(&mut zip, &bytes)
+            .map_err(|e| coded_error("catalog.write", "could not write manifest.json", Some(&e)))?;
+    } else {
+        let meta = serde_json::json!({
+            "format": "schema-instance",
+            "formatVersion": 1,
+            "name": name,
+            "version": version,
+            "loader": loader,
+            "loaderVersion": loader_version,
+        });
+        let bytes = serde_json::to_vec_pretty(&meta)
+            .map_err(|e| coded_error("catalog.write", "could not serialize schema manifest", Some(&e)))?;
+        zip.start_file("schema-instance.json", options)
+            .map_err(|e| coded_error("catalog.write", "could not write schema-instance.json", Some(&e)))?;
+        std::io::Write::write_all(&mut zip, &bytes)
+            .map_err(|e| coded_error("catalog.write", "could not write schema-instance.json", Some(&e)))?;
+    }
+
+    for folder in ["mods", "config", "resourcepacks", "shaderpacks"] {
+        let dir = inst_dir.join(folder);
+        if dir.is_dir() {
+            copy_dir_to_zip(&mut zip, options, &inst_dir, &dir, prefix, &skip_files)?;
+        }
+    }
+    let options_txt = inst_dir.join("options.txt");
+    if options_txt.is_file() {
+        let entry_name = if prefix.is_empty() {
+            "options.txt".to_string()
+        } else {
+            format!("{prefix}/options.txt")
+        };
+        let mut f = File::open(&options_txt)
+            .map_err(|e| coded_error("catalog.write", "could not read options.txt", Some(&e)))?;
+        zip.start_file(&entry_name, options)
+            .map_err(|e| coded_error("catalog.write", "could not write options.txt", Some(&e)))?;
+        std::io::copy(&mut f, &mut zip)
+            .map_err(|e| coded_error("catalog.write", "could not copy options.txt", Some(&e)))?;
+    }
+    zip.finish()
+        .map_err(|e| coded_error("catalog.write", "could not finalize export archive", Some(&e)))?;
+
+    Ok(out_path.to_string_lossy().into_owned())
+}
+
+fn extract_plain_instance_zip<R: Read + std::io::Seek>(
+    archive: &mut zip::ZipArchive<R>,
+    dest_dir: &Path,
+    max_total_bytes: u64,
+) -> Result<(), String> {
+    let mut remaining = max_total_bytes;
+    for i in 0..archive.len() {
+        let mut entry = archive
+            .by_index(i)
+            .map_err(|e| coded_error("catalog.packFormat", "corrupt zip entry", Some(&e)))?;
+        let name = entry.name().replace('\\', "/");
+        if name.ends_with('/') || name == "schema-instance.json" {
+            continue;
+        }
+        let allowed = name == "options.txt"
+            || ["mods/", "config/", "resourcepacks/", "shaderpacks/"]
+                .iter()
+                .any(|p| name.starts_with(p));
+        if !allowed {
+            continue;
+        }
+        if !zip_entry_is_supported_file(&entry) {
+            return Err(coded_error(
+                "catalog.packFormat",
+                "archive contains an unsupported or symbolic-link entry",
+                None,
+            ));
+        }
+        let dest = contained_path(dest_dir, &name)?;
+        if let Some(parent) = dest.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let mut out = File::create(&dest)
+            .map_err(|e| coded_error("catalog.write", "could not extract instance file", Some(&e)))?;
+        let mut limited = (&mut entry).take(remaining.saturating_add(1));
+        let written = std::io::copy(&mut limited, &mut out)
+            .map_err(|e| coded_error("catalog.write", "could not extract instance file", Some(&e)))?;
+        if written > remaining {
+            return Err(coded_error("catalog.packFormat", "archive exceeds size limit", None));
+        }
+        remaining -= written;
+    }
+    Ok(())
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub async fn import_modpack_archive(
+    app: AppHandle,
+    install_jobs: tauri::State<'_, Arc<InstallJobs>>,
+    catalog_lock: tauri::State<'_, Arc<CatalogLock>>,
+    console: tauri::State<'_, Arc<ConsoleManager>>,
+    instance_id: String,
+    game_directory: String,
+    java_path: String,
+) -> Result<Option<ImportedModpackResult>, String> {
+    let mut dialog = rfd::AsyncFileDialog::new()
+        .set_title("Import modpack")
+        .add_filter("Modpack (.mrpack, .zip)", &["mrpack", "zip"]);
+    if let Some(window) = tauri::Manager::get_webview_window(&app, "main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let picked = dialog.pick_file().await;
+    let Some(handle) = picked else {
+        return Ok(None);
+    };
+    let archive_path = handle.path().to_path_buf();
+    let fallback_name = archive_path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "Imported Instance".to_string());
+
+    let root = installation_root(&game_directory)?;
+    let inst_dir = contained_path(&root, &format!("instances/{instance_id}"))?;
+    if inst_dir.exists() {
+        return Err(coded_error(
+            "catalog.instanceExists",
+            "modpacks require a new instance; an existing directory will not be overwritten",
+            None,
+        ));
+    }
+
+    let cancel_rx = install_jobs.register(
+        &instance_id,
+        "catalog.busy",
+        "another installation is already running for this instance",
+    )?;
+    let p = Arc::new(ProgressReporter::new(Some(app.clone()), "catalog:download", &instance_id));
+
+    let res = async {
+        let mut archive = open_bounded_zip(&archive_path, 20_000)
+            .map_err(|e| coded_error("catalog.packFormat", "corrupt pack archive", Some(&e)))?;
+        let mut mrpack_index_data: Option<Vec<u8>> = None;
+        let mut cf_manifest_data: Option<Vec<u8>> = None;
+        let mut schema_manifest_data: Option<Vec<u8>> = None;
+        const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
+        for i in 0..archive.len() {
+            let mut entry = archive
+                .by_index(i)
+                .map_err(|e| coded_error("catalog.packFormat", "corrupt zip entry", Some(&e)))?;
+            let target = match entry.name() {
+                "modrinth.index.json" => &mut mrpack_index_data,
+                "manifest.json" => &mut cf_manifest_data,
+                "schema-instance.json" => &mut schema_manifest_data,
+                _ => continue,
+            };
+            if entry.size() > MAX_MANIFEST_BYTES {
+                return Err(coded_error("catalog.packFormat", "pack manifest exceeds size limit", None));
+            }
+            let mut buf = Vec::with_capacity(entry.size().min(MAX_MANIFEST_BYTES) as usize);
+            entry
+                .by_ref()
+                .take(MAX_MANIFEST_BYTES + 1)
+                .read_to_end(&mut buf)
+                .map_err(|e| coded_error("catalog.packFormat", "could not read pack manifest", Some(&e)))?;
+            *target = Some(buf);
+        }
+
+        let temp_inst_dir = root.join("instances").join(format!("import-pending-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&temp_inst_dir);
+        fs::create_dir_all(&temp_inst_dir)
+            .map_err(|e| coded_error("catalog.write", "could not create pending instance directory", Some(&e)))?;
+        let mut temp_guard = TempDirGuard::new(temp_inst_dir.clone());
+
+        let mut pack_name = fallback_name;
+        let mut mc_ver = "1.21.4".to_string();
+        let mut loader_name = "Vanilla".to_string();
+        let mut loader_ver = String::new();
+        let mut files_to_download: Vec<(String, DownloadSpec)> = Vec::new();
+        let mut plain_extract = false;
+
+        if let Some(data) = mrpack_index_data {
+            let index: Value = serde_json::from_slice(&data)
+                .map_err(|_| coded_error("catalog.packFormat", "invalid modrinth.index.json", None))?;
+            if let Some(n) = index.get("name").and_then(|v| v.as_str()).filter(|s| !s.trim().is_empty()) {
+                pack_name = n.trim().to_string();
+            }
+            if let Some(deps) = index.get("dependencies").and_then(|v| v.as_object()) {
+                if let Some(v) = deps.get("minecraft").and_then(|s| s.as_str()) {
+                    mc_ver = v.to_string();
+                }
+                if let Some(v) = deps.get("fabric-loader").and_then(|s| s.as_str()) {
+                    loader_name = "Fabric".to_string();
+                    loader_ver = v.to_string();
+                } else if let Some(v) = deps.get("quilt-loader").and_then(|s| s.as_str()) {
+                    loader_name = "Quilt".to_string();
+                    loader_ver = v.to_string();
+                } else if let Some(v) = deps.get("forge").and_then(|s| s.as_str()) {
+                    loader_name = "Forge".to_string();
+                    loader_ver = v.to_string();
+                } else if let Some(v) = deps.get("neoforge").and_then(|s| s.as_str()) {
+                    loader_name = "NeoForge".to_string();
+                    loader_ver = v.to_string();
+                }
+            }
+            if let Some(flist) = index.get("files").and_then(|v| v.as_array()) {
+                for f in flist {
+                    if f.get("env").and_then(|e| e.get("client")).and_then(|v| v.as_str()) == Some("unsupported") {
+                        continue;
+                    }
+                    let path = f.get("path").and_then(|v| v.as_str()).unwrap_or("");
+                    let size = f.get("fileSize").and_then(|v| v.as_i64()).unwrap_or(0);
+                    let sha1 = f.get("hashes").and_then(|h| h.get("sha1")).and_then(|v| v.as_str()).unwrap_or("").to_string();
+                    if let Some(first_url) = f["downloads"][0].as_str() {
+                        files_to_download.push((
+                            path.to_string(),
+                            DownloadSpec {
+                                url: first_url.to_string(),
+                                sha1,
+                                size,
+                                ..Default::default()
+                            },
+                        ));
+                    }
+                }
+            }
+        } else if let Some(data) = cf_manifest_data {
+            let manifest: Value = serde_json::from_slice(&data)
+                .map_err(|_| coded_error("catalog.packFormat", "invalid CurseForge manifest.json", None))?;
+            if let Some(n) = manifest.get("name").and_then(|v| v.as_str()).filter(|s| !s.trim().is_empty()) {
+                pack_name = n.trim().to_string();
+            }
+            if let Some(v) = manifest.get("minecraft").and_then(|m| m.get("version")).and_then(|s| s.as_str()) {
+                mc_ver = v.to_string();
+            }
+            if let Some(loaders) = manifest.get("minecraft").and_then(|m| m.get("modLoaders")).and_then(|l| l.as_array()) {
+                for l in loaders {
+                    if let Some(lid) = l.get("id").and_then(|s| s.as_str()) {
+                        if let Some((name, v)) = lid.split_once('-') {
+                            loader_name = match name.to_ascii_lowercase().as_str() {
+                                "forge" => "Forge".to_string(),
+                                "fabric" => "Fabric".to_string(),
+                                "quilt" => "Quilt".to_string(),
+                                "neoforge" => "NeoForge".to_string(),
+                                _ => "Vanilla".to_string(),
+                            };
+                            loader_ver = v.to_string();
+                        }
+                    }
+                }
+            }
+            let client = &*crate::network::SHARED_DOWNLOAD_CLIENT;
+            let cf_ids: Vec<(i64, i64)> = manifest
+                .get("files")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|f| Some((f.get("projectID")?.as_i64()?, f.get("fileID")?.as_i64()?)))
+                        .collect()
+                })
+                .unwrap_or_default();
+            if !cf_ids.is_empty() {
+                let workers = cf_ids.len().min(8);
+                let queue = Arc::new(std::sync::Mutex::new(cf_ids.into_iter()));
+                let mut set = tokio::task::JoinSet::new();
+                for _ in 0..workers {
+                    let client = client.clone();
+                    let queue = queue.clone();
+                    let rx = cancel_rx.clone();
+                    set.spawn(async move {
+                        let mut resolved = Vec::new();
+                        loop {
+                            if is_cancelled(&rx) {
+                                return Err(coded_error("install.cancelled", "installation cancelled by user", None));
+                            }
+                            let next = queue.lock().ok().and_then(|mut iter| iter.next());
+                            let Some((pid, fid)) = next else {
+                                return Ok(resolved);
+                            };
+                            let val = query_curseforge(&client, &format!("/mods/{pid}/files/{fid}"), &[]).await?;
+                            let Some(data) = val.get("data") else { continue };
+                            let name = data.get("fileName").and_then(|v| v.as_str()).unwrap_or("");
+                            let Some(url) = data.get("downloadUrl").and_then(|v| v.as_str()) else { continue };
+                            if name.is_empty() { continue; }
+                            let sha1 = data
+                                .get("hashes")
+                                .and_then(|v| v.as_array())
+                                .and_then(|h| h.iter().find(|x| x.get("algo").and_then(|a| a.as_i64()) == Some(1)))
+                                .and_then(|x| x.get("value"))
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("")
+                                .to_string();
+                            resolved.push((
+                                format!("mods/{name}"),
+                                DownloadSpec {
+                                    url: url.to_string(),
+                                    sha1,
+                                    size: data.get("fileLength").and_then(|v| v.as_i64()).unwrap_or(0),
+                                    ..Default::default()
+                                },
+                            ));
+                        }
+                    });
+                }
+                while let Some(res) = set.join_next().await {
+                    match res {
+                        Ok(Ok(batch)) => files_to_download.extend(batch),
+                        Ok(Err(e)) => {
+                            set.abort_all();
+                            return Err(e);
+                        }
+                        Err(e) => {
+                            set.abort_all();
+                            return Err(coded_error("catalog.network", "modpack metadata worker failed", Some(&e)));
+                        }
+                    }
+                }
+            }
+        } else if let Some(data) = schema_manifest_data {
+            plain_extract = true;
+            let meta: Value = serde_json::from_slice(&data)
+                .map_err(|_| coded_error("catalog.packFormat", "invalid schema-instance.json", None))?;
+            if let Some(n) = meta.get("name").and_then(|v| v.as_str()).filter(|s| !s.trim().is_empty()) {
+                pack_name = n.trim().to_string();
+            }
+            if let Some(v) = meta.get("version").and_then(|s| s.as_str()).filter(|s| !s.is_empty()) {
+                mc_ver = v.to_string();
+            }
+            if let Some(l) = meta.get("loader").and_then(|s| s.as_str()).filter(|s| !s.is_empty()) {
+                loader_name = l.to_string();
+            }
+            if let Some(lv) = meta.get("loaderVersion").and_then(|s| s.as_str()) {
+                loader_ver = lv.to_string();
+            }
+        } else {
+            plain_extract = true;
+        }
+
+        if plain_extract {
+            extract_plain_instance_zip(&mut archive, &temp_inst_dir, MAX_PACK_OVERRIDE_BYTES)?;
+        } else {
+            extract_pack_overrides(&mut archive, &temp_inst_dir, MAX_PACK_OVERRIDE_BYTES)?;
+        }
+
+        if !files_to_download.is_empty() {
+            let mut download_tasks = Vec::with_capacity(files_to_download.len());
+            for (rel_path, spec) in files_to_download {
+                let dest = contained_path(&temp_inst_dir, &rel_path)?;
+                download_tasks.push(DownloadTask::new(spec, dest));
+            }
+            p.phase("files", "", &download_tasks);
+            // Same 60 s budget as the existing modpack install: mod jars can be large.
+            download_group(
+                build_download_http_client(Duration::from_secs(60)),
+                download_tasks,
+                12,
+                0,
+                cancel_rx.clone(),
+                Some(p.clone()),
+                None,
+            )
+            .await?;
+        }
+
+        fs::rename(&temp_inst_dir, &inst_dir)
+            .map_err(|e| coded_error("catalog.write", "could not publish imported instance", Some(&e)))?;
+        temp_guard.path = None;
+
+        Ok((
+            pack_name,
+            InstallRequest {
+                instance_id: instance_id.clone(),
+                version: mc_ver,
+                loader: loader_name,
+                loader_version: loader_ver,
+                game_directory: root.to_string_lossy().into_owned(),
+                java_path,
+            },
+        ))
+    }
+    .await;
+
+    install_jobs.finish(&instance_id);
+    match res {
+        Ok((pack_name, inst_req)) => {
+            p.phase("minecraft", &inst_req.version, &[]);
+            match install_instance_impl(
+                Some(app.clone()),
+                &install_jobs,
+                &catalog_lock,
+                &console,
+                inst_req,
+            )
+            .await
+            {
+                Ok(installed) => {
+                    p.phase("complete", "", &[]);
+                    Ok(Some(ImportedModpackResult { name: pack_name, installed }))
+                }
+                Err(e) => {
+                    let _ = fs::remove_dir_all(&inst_dir);
+                    p.fail(&e, false);
+                    Err(e)
+                }
+            }
+        }
+        Err(e) => {
+            p.fail(&e, false);
+            Err(e)
+        }
+    }
 }
 
 #[cfg(test)]
